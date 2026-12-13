@@ -3,7 +3,7 @@ import { Loader2, Send } from 'lucide-react';
 
 export default function NewsletterForm() {
     return (
-        <Form action="/newsletter" method="post" errorBag="newsletter" preserveScroll resetOnSuccess>
+        <Form action="/newsletter" method="post" errorBag="newsletter" options={{ preserveScroll: true }} resetOnSuccess>
             {({ errors, processing, recentlySuccessful }) => (
                 <>
                     <div className="flex items-center rounded-md bg-white p-1 focus-within:ring-2 focus-within:ring-brand-500">

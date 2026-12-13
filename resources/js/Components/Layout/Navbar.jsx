@@ -1,12 +1,27 @@
 import { useEffect, useState } from 'react';
 import { usePage } from '@inertiajs/react';
-import { ChevronDown, Menu, Search, User, X } from 'lucide-react';
+import { ChevronDown, LayoutDashboard, Menu, Search, User, X } from 'lucide-react';
 import Container from '@/Components/Common/Container';
 import Button from '@/Components/Common/Button';
 import Logo from '@/Components/Common/Logo';
 import SmartLink from '@/Components/Common/SmartLink';
 import { mainNavigation } from '@/Data/navigation';
 import { cn } from '@/Utils/format';
+
+/** Login link for guests, panel link for signed-in users. */
+function useAccountLink() {
+    const { user } = usePage().props.auth;
+
+    if (!user) {
+        return { href: '/login', label: 'Login', icon: User };
+    }
+
+    return {
+        href: user.role === 'admin' ? '/admin' : '/dashboard',
+        label: 'Dashboard',
+        icon: LayoutDashboard,
+    };
+}
 
 function NavItem({ item, active }) {
     const className = cn(
@@ -47,6 +62,7 @@ function NavItem({ item, active }) {
 
 function MobileMenu({ open, onClose, currentUrl }) {
     const [expanded, setExpanded] = useState(null);
+    const account = useAccountLink();
 
     return (
         <div
@@ -105,10 +121,11 @@ function MobileMenu({ open, onClose, currentUrl }) {
                         Book Now
                     </Button>
                     <SmartLink
-                        href="#"
+                        href={account.href}
+                        onClick={onClose}
                         className="inline-flex items-center justify-center gap-2 rounded-md border border-gray-200 px-4 py-2 text-sm font-medium text-ink"
                     >
-                        <User className="size-4" /> Login
+                        <account.icon className="size-4" /> {account.label}
                     </SmartLink>
                 </div>
             </Container>
@@ -121,6 +138,7 @@ export default function Navbar() {
     const currentUrl = url.split('?')[0];
     const [open, setOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
+    const account = useAccountLink();
 
     useEffect(() => {
         const onScroll = () => setScrolled(window.scrollY > 8);
@@ -158,10 +176,10 @@ export default function Navbar() {
                         Book Now
                     </Button>
                     <SmartLink
-                        href="#"
+                        href={account.href}
                         className="hidden items-center gap-1.5 text-sm font-medium text-ink hover:text-brand-600 sm:inline-flex"
                     >
-                        <User className="size-[18px]" /> Login
+                        <account.icon className="size-[18px]" /> {account.label}
                     </SmartLink>
                     <button
                         type="button"

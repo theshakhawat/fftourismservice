@@ -24,7 +24,7 @@ export default function ContactForm({ subjects = [] }) {
             <Form
                 action="/contact"
                 method="post"
-                preserveScroll
+                options={{ preserveScroll: true }}
                 resetOnSuccess
                 onSuccess={() => setSubject(defaultSubject)}
                 className="mt-7"
