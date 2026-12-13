@@ -10,6 +10,7 @@ use App\Models\Testimonial;
 use App\Models\TourPackage;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -19,6 +20,7 @@ class HomePageTest extends TestCase
 
     public function test_home_page_renders_seeded_content(): void
     {
+        Storage::fake('public');
         $this->seed(DatabaseSeeder::class);
 
         $this->get('/')
@@ -37,6 +39,27 @@ class HomePageTest extends TestCase
                 ->where('posts.0.published_at_formatted', 'Dec 5, 2026')
                 ->has('tourTypes', count(TourType::cases()))
                 ->where('site.name', config('site.name'))
+            );
+    }
+
+    public function test_seeded_images_are_stored_on_the_public_disk(): void
+    {
+        Storage::fake('public');
+        $this->seed(DatabaseSeeder::class);
+
+        $destination = Destination::query()->where('slug', 'coxs-bazar')->firstOrFail();
+
+        $this->assertSame('destinations/coxs-bazar.jpg', $destination->image);
+        Storage::disk('public')->assertExists([
+            'destinations/coxs-bazar.jpg',
+            'packages/nepal-explorer.jpg',
+            'testimonials/nusrat-jahan.jpg',
+            'blog/10-travel-tips-for-your-next-trip.jpg',
+        ]);
+
+        $this->get('/')
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('destinations.0.image', Storage::disk('public')->url('destinations/coxs-bazar.jpg'))
             );
     }
 

@@ -5,6 +5,7 @@ namespace App\Http\Resources;
 use App\Models\Destination;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * @mixin Destination
@@ -23,7 +24,7 @@ class DestinationResource extends JsonResource
             'name' => $this->name,
             'slug' => $this->slug,
             'location' => $this->location,
-            'image' => $this->image ? asset($this->image) : null,
+            'image' => $this->image ? Storage::disk('public')->url($this->image) : null,
         ];
     }
 }

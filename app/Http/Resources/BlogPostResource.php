@@ -5,6 +5,7 @@ namespace App\Http\Resources;
 use App\Models\BlogPost;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * @mixin BlogPost
@@ -23,7 +24,7 @@ class BlogPostResource extends JsonResource
             'title' => $this->title,
             'slug' => $this->slug,
             'excerpt' => $this->excerpt,
-            'image' => $this->image ? asset($this->image) : null,
+            'image' => $this->image ? Storage::disk('public')->url($this->image) : null,
             'published_at' => $this->published_at?->toDateString(),
             'published_at_formatted' => $this->published_at?->format('M j, Y'),
         ];
