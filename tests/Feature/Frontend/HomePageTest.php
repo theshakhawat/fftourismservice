@@ -26,7 +26,7 @@ class HomePageTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Home/Index')
+                ->component('Frontend/Home')
                 ->has('destinations', 5)
                 ->where('destinations.0.name', "Cox's Bazar")
                 ->has('packages', 4)
@@ -68,7 +68,7 @@ class HomePageTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Home/Index')
+                ->component('Frontend/Home')
                 ->has('destinations', 0)
                 ->has('packages', 0)
             );

@@ -32,7 +32,7 @@ class ContactPageTest extends TestCase
         $this->get(route('contact'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Contact/Index')
+                ->component('Frontend/Contact')
                 ->has('subjects', count(ContactSubject::cases()))
                 ->where('subjects.0.value', ContactSubject::General->value)
                 ->has('site.office_hours')

@@ -8,9 +8,9 @@ import SearchBar from '@/Components/Home/SearchBar';
 import TestimonialsSection from '@/Components/Home/TestimonialsSection';
 import TourPackages from '@/Components/Home/TourPackages';
 import TravelServices from '@/Components/Home/TravelServices';
-import MainLayout from '@/Layouts/MainLayout';
+import FrontendLayout from '@/Layouts/FrontendLayout';
 
-export default function Index({ destinations, packages, services, testimonials, posts, filters, tourTypes }) {
+export default function Home({ destinations, packages, services, testimonials, posts, filters, tourTypes }) {
     const filtered = Boolean(filters.destination || filters.tour_type);
 
     return (
@@ -35,4 +35,4 @@ export default function Index({ destinations, packages, services, testimonials, 
     );
 }
 
-Index.layout = (page) => <MainLayout>{page}</MainLayout>;
+Home.layout = (page) => <FrontendLayout>{page}</FrontendLayout>;

@@ -1,7 +1,7 @@
 import Footer from '@/Components/Layout/Footer';
 import Navbar from '@/Components/Layout/Navbar';
 
-export default function MainLayout({ children }) {
+export default function FrontendLayout({ children }) {
     return (
         <div className="flex min-h-screen flex-col bg-white">
             <Navbar />

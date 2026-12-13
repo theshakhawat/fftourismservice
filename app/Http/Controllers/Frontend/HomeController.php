@@ -35,7 +35,7 @@ class HomeController extends Controller
             ->take(4)
             ->get();
 
-        return Inertia::render('Home/Index', [
+        return Inertia::render('Frontend/Home', [
             'destinations' => DestinationResource::collection(
                 Destination::query()->featured()->ordered()->take(5)->get()
             )->resolve(),

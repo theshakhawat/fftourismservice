@@ -6,9 +6,9 @@ import ContactInfoCards from '@/Components/Contact/ContactInfoCards';
 import ContactSidebar from '@/Components/Contact/ContactSidebar';
 import FaqSection from '@/Components/Contact/FaqSection';
 import { contactFaqs } from '@/Data/faqs';
-import MainLayout from '@/Layouts/MainLayout';
+import FrontendLayout from '@/Layouts/FrontendLayout';
 
-export default function Index({ subjects }) {
+export default function Contact({ subjects }) {
     return (
         <>
             <Head title="Contact Us">
@@ -42,4 +42,4 @@ export default function Index({ subjects }) {
     );
 }
 
-Index.layout = (page) => <MainLayout>{page}</MainLayout>;
+Contact.layout = (page) => <FrontendLayout>{page}</FrontendLayout>;

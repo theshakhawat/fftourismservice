@@ -17,7 +17,7 @@ class ContactController extends Controller
      */
     public function index(): Response
     {
-        return Inertia::render('Contact/Index', [
+        return Inertia::render('Frontend/Contact', [
             'subjects' => ContactSubject::options(),
         ]);
     }
