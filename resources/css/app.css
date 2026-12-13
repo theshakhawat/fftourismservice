@@ -2,8 +2,75 @@
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.jsx';
+@source '../**/*.js';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-display: 'Outfit', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+
+    --color-brand-50: #ecfdf3;
+    --color-brand-100: #d5f6e1;
+    --color-brand-200: #aaeac3;
+    --color-brand-300: #74d79d;
+    --color-brand-400: #3dbd72;
+    --color-brand-500: #1fa457;
+    --color-brand-600: #16904a;
+    --color-brand-700: #13753d;
+    --color-brand-800: #125d33;
+    --color-brand-900: #0f4c2b;
+    --color-brand-950: #052a16;
+
+    --color-ink: #141c24;
+    --color-footer: #1d2628;
+
+    --shadow-card: 0 6px 24px -6px rgb(16 24 40 / 0.12), 0 2px 6px -2px rgb(16 24 40 / 0.06);
+    --shadow-float: 0 18px 50px -12px rgb(16 24 40 / 0.25);
+
+    --animate-fade-in: fade-in 0.45s ease-out both;
+
+    @keyframes fade-in {
+        from {
+            opacity: 0;
+            transform: translateY(6px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+}
+
+@utility scrollbar-none {
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 5rem;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+        @apply bg-white text-ink;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+        @apply font-display;
+    }
+
+    button:not(:disabled),
+    [role='button']:not(:disabled) {
+        cursor: pointer;
+    }
 }
