@@ -1,9 +1,10 @@
+import SmartLink from '@/Components/Common/SmartLink';
 import { ArrowRight, MapPin } from 'lucide-react';
 import { cn } from '@/Utils/format';
 
-export default function DestinationCard({ destination, href = '#packages', className }) {
+export default function DestinationCard({ destination, href = '/#packages', className }) {
     return (
-        <a
+        <SmartLink
             href={href}
             className={cn(
                 'group relative block aspect-[4/3] overflow-hidden rounded-xl bg-gray-200 shadow-card',
@@ -32,6 +33,6 @@ export default function DestinationCard({ destination, href = '#packages', class
                     <ArrowRight className="size-4" />
                 </span>
             </div>
-        </a>
+        </SmartLink>
     );
 }

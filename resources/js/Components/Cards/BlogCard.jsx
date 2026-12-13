@@ -1,9 +1,10 @@
+import SmartLink from '@/Components/Common/SmartLink';
 import { CalendarDays } from 'lucide-react';
 import { cn } from '@/Utils/format';
 
-export default function BlogCard({ post, href = '#blog', className }) {
+export default function BlogCard({ post, href = '/#blog', className }) {
     return (
-        <a
+        <SmartLink
             href={href}
             className={cn(
                 'group flex flex-col overflow-hidden rounded-xl bg-white shadow-card ring-1 ring-black/5 transition-shadow hover:shadow-float',
@@ -31,6 +32,6 @@ export default function BlogCard({ post, href = '#blog', className }) {
                     </p>
                 )}
             </div>
-        </a>
+        </SmartLink>
     );
 }

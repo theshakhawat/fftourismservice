@@ -29,6 +29,19 @@ return [
         'Dhaka - 1205, Bangladesh',
     ],
 
+    'whatsapp' => env('SITE_WHATSAPP', '+880 1712-345679'),
+
+    'office_hours' => [
+        ['days' => 'Saturday - Thursday', 'hours' => '9:00 AM - 8:00 PM'],
+        ['days' => 'Friday', 'hours' => 'Closed'],
+    ],
+
+    // Any Google Maps "Embed a map" URL works here.
+    'map_embed_url' => env(
+        'SITE_MAP_EMBED_URL',
+        'https://maps.google.com/maps?q=Road%205%2C%20Dhanmondi%2C%20Dhaka%201205&z=15&output=embed',
+    ),
+
     'socials' => [
         'facebook' => env('SITE_FACEBOOK_URL', '#'),
         'instagram' => env('SITE_INSTAGRAM_URL', '#'),

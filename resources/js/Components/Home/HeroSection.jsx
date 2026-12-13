@@ -26,7 +26,7 @@ export default function HeroSection({
                     <p className="mt-4 max-w-md text-base leading-relaxed text-white/90 sm:text-lg">{description}</p>
 
                     <div className="mt-7 flex flex-wrap items-center gap-3">
-                        <Button href="#packages" size="lg" rounded="full">
+                        <Button href="/#packages" size="lg" rounded="full">
                             Explore Packages <ArrowRight className="size-4" />
                         </Button>
                         <Button href={videoHref} variant="outline" size="lg" rounded="full">

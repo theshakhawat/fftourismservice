@@ -2,6 +2,7 @@ import { usePage } from '@inertiajs/react';
 import { Mail, MapPin, Phone } from 'lucide-react';
 import Container from '@/Components/Common/Container';
 import Logo from '@/Components/Common/Logo';
+import SmartLink from '@/Components/Common/SmartLink';
 import { FacebookIcon, InstagramIcon, LinkedinIcon, YoutubeIcon } from '@/Components/Icons/SocialIcons';
 import { footerQuickLinks, footerServiceLinks } from '@/Data/navigation';
 import NewsletterForm from './NewsletterForm';
@@ -15,9 +16,9 @@ function FooterLinks({ links }) {
         <ul className="space-y-2">
             {links.map((link) => (
                 <li key={link.label}>
-                    <a href={link.href} className="text-sm text-gray-300 transition-colors hover:text-white">
+                    <SmartLink href={link.href} className="text-sm text-gray-300 transition-colors hover:text-white">
                         {link.label}
-                    </a>
+                    </SmartLink>
                 </li>
             ))}
         </ul>
@@ -35,7 +36,7 @@ export default function Footer() {
     ];
 
     return (
-        <footer id="contact" className="bg-footer text-gray-300">
+        <footer className="bg-footer text-gray-300">
             <Container className="grid grid-cols-2 gap-x-6 gap-y-10 pt-12 pb-10 md:grid-cols-3 lg:grid-cols-[1.35fr_0.8fr_0.85fr_1.25fr_1.25fr] lg:gap-8">
                 <div className="col-span-2 md:col-span-3 lg:col-span-1">
                     <Logo variant="light" />

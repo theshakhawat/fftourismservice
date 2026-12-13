@@ -9,7 +9,7 @@ const inclusionMeta = {
     meals: { label: 'Meals', icon: Utensils },
 };
 
-export default function PackageCard({ tourPackage, bookHref = '#contact', className }) {
+export default function PackageCard({ tourPackage, bookHref = '/contact', className }) {
     const [liked, setLiked] = useState(false);
 
     return (

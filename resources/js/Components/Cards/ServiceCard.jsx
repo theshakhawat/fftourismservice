@@ -1,3 +1,4 @@
+import SmartLink from '@/Components/Common/SmartLink';
 import { BedDouble, Building2, Car, Compass, IdCard, Plane, Users } from 'lucide-react';
 import { cn } from '@/Utils/format';
 
@@ -10,11 +11,11 @@ const icons = {
     corporate: Building2,
 };
 
-export default function ServiceCard({ service, href = '#contact', className }) {
+export default function ServiceCard({ service, href = '/contact', className }) {
     const Icon = icons[service.icon] ?? Compass;
 
     return (
-        <a
+        <SmartLink
             href={href}
             title={service.description ?? undefined}
             className={cn(
@@ -24,6 +25,6 @@ export default function ServiceCard({ service, href = '#contact', className }) {
         >
             <Icon className="size-8 text-brand-600 transition-transform group-hover:scale-110" strokeWidth={1.6} />
             <span className="text-sm font-semibold text-ink">{service.title}</span>
-        </a>
+        </SmartLink>
     );
 }

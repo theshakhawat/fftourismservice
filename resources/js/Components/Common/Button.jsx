@@ -1,3 +1,4 @@
+import SmartLink from '@/Components/Common/SmartLink';
 import { cn } from '@/Utils/format';
 
 const variants = {
@@ -26,9 +27,9 @@ export default function Button({ href, variant = 'primary', size = 'md', rounded
 
     if (href) {
         return (
-            <a href={href} className={classes} {...props}>
+            <SmartLink href={href} className={classes} {...props}>
                 {children}
-            </a>
+            </SmartLink>
         );
     }
 

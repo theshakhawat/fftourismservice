@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Link, usePage } from '@inertiajs/react';
+import { usePage } from '@inertiajs/react';
 import { ChevronDown, Menu, Search, User, X } from 'lucide-react';
 import Container from '@/Components/Common/Container';
 import Button from '@/Components/Common/Button';
 import Logo from '@/Components/Common/Logo';
+import SmartLink from '@/Components/Common/SmartLink';
 import { mainNavigation } from '@/Data/navigation';
 import { cn } from '@/Utils/format';
 
@@ -16,20 +17,20 @@ function NavItem({ item, active }) {
     if (item.children) {
         return (
             <div className="group relative">
-                <a href={item.href} className={className}>
+                <SmartLink href={item.href} className={className}>
                     {item.label}
                     <ChevronDown className="size-3.5 transition-transform group-hover:rotate-180" />
-                </a>
+                </SmartLink>
                 <div className="invisible absolute top-full left-1/2 z-20 w-56 -translate-x-1/2 pt-3 opacity-0 transition group-hover:visible group-hover:opacity-100">
                     <div className="rounded-xl bg-white p-2 shadow-float ring-1 ring-black/5">
                         {item.children.map((child) => (
-                            <a
+                            <SmartLink
                                 key={child.label}
                                 href={child.href}
                                 className="block rounded-lg px-3 py-2 text-sm text-gray-600 hover:bg-brand-50 hover:text-brand-700"
                             >
                                 {child.label}
-                            </a>
+                            </SmartLink>
                         ))}
                     </div>
                 </div>
@@ -37,18 +38,10 @@ function NavItem({ item, active }) {
         );
     }
 
-    if (item.href.startsWith('/')) {
-        return (
-            <Link href={item.href} className={className}>
-                {item.label}
-            </Link>
-        );
-    }
-
     return (
-        <a href={item.href} className={className}>
+        <SmartLink href={item.href} className={className}>
             {item.label}
-        </a>
+        </SmartLink>
     );
 }
 
@@ -80,20 +73,20 @@ function MobileMenu({ open, onClose, currentUrl }) {
                             {expanded === item.label && (
                                 <div className="ml-3 border-l border-gray-100 pl-3">
                                     {item.children.map((child) => (
-                                        <a
+                                        <SmartLink
                                             key={child.label}
                                             href={child.href}
                                             onClick={onClose}
                                             className="block rounded-lg px-3 py-2 text-sm text-gray-600 hover:bg-brand-50 hover:text-brand-700"
                                         >
                                             {child.label}
-                                        </a>
+                                        </SmartLink>
                                     ))}
                                 </div>
                             )}
                         </div>
                     ) : (
-                        <a
+                        <SmartLink
                             key={item.label}
                             href={item.href}
                             onClick={onClose}
@@ -103,20 +96,20 @@ function MobileMenu({ open, onClose, currentUrl }) {
                             )}
                         >
                             {item.label}
-                        </a>
+                        </SmartLink>
                     ),
                 )}
 
                 <div className="mt-3 grid grid-cols-2 gap-3 border-t border-gray-100 pt-4">
-                    <Button href="#packages" onClick={onClose}>
+                    <Button href="/#packages" onClick={onClose}>
                         Book Now
                     </Button>
-                    <a
+                    <SmartLink
                         href="#"
                         className="inline-flex items-center justify-center gap-2 rounded-md border border-gray-200 px-4 py-2 text-sm font-medium text-ink"
                     >
                         <User className="size-4" /> Login
-                    </a>
+                    </SmartLink>
                 </div>
             </Container>
         </div>
@@ -161,15 +154,15 @@ export default function Navbar() {
                     >
                         <Search className="size-[18px]" />
                     </button>
-                    <Button href="#packages" className="hidden sm:inline-flex">
+                    <Button href="/#packages" className="hidden sm:inline-flex">
                         Book Now
                     </Button>
-                    <a
+                    <SmartLink
                         href="#"
                         className="hidden items-center gap-1.5 text-sm font-medium text-ink hover:text-brand-600 sm:inline-flex"
                     >
                         <User className="size-[18px]" /> Login
-                    </a>
+                    </SmartLink>
                     <button
                         type="button"
                         onClick={() => setOpen(!open)}
