@@ -1,7 +1,7 @@
 export const mainNavigation = [
     { label: 'Home', href: '/' },
-    { label: 'Packages', href: '/#packages' },
-    { label: 'Destinations', href: '/#destinations' },
+    { label: 'Packages', href: '/packages' },
+    { label: 'Destinations', href: '/destinations' },
     {
         label: 'Services',
         href: '/#services',
@@ -15,15 +15,15 @@ export const mainNavigation = [
         ],
     },
     { label: 'Blog', href: '/#blog' },
-    { label: 'About', href: '/#about' },
+    { label: 'About', href: '/about' },
     { label: 'Contact', href: '/contact' },
 ];
 
 export const footerQuickLinks = [
     { label: 'Home', href: '/' },
-    { label: 'Packages', href: '/#packages' },
-    { label: 'Destinations', href: '/#destinations' },
-    { label: 'About Us', href: '/#about' },
+    { label: 'Packages', href: '/packages' },
+    { label: 'Destinations', href: '/destinations' },
+    { label: 'About Us', href: '/about' },
     { label: 'Contact', href: '/contact' },
 ];
 

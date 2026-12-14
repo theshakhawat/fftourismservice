@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { cn } from '@/Utils/format';
 
 function initials(name = '') {
@@ -9,16 +10,24 @@ function initials(name = '') {
         .join('');
 }
 
-export default function Avatar({ name, className }) {
+/** Profile photo when `src` is given (and loads), otherwise the person's initials. */
+export default function Avatar({ name, src, className }) {
+    const [failedSrc, setFailedSrc] = useState(null);
+    const showImage = src && failedSrc !== src;
+
     return (
         <span
             className={cn(
-                'grid size-9 shrink-0 place-items-center rounded-full bg-brand-600 text-xs font-bold text-white',
+                'grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-brand-600 text-xs font-bold text-white',
                 className,
             )}
             aria-hidden="true"
         >
-            {initials(name)}
+            {showImage ? (
+                <img src={src} alt="" className="size-full object-cover" onError={() => setFailedSrc(src)} />
+            ) : (
+                initials(name)
+            )}
         </span>
     );
 }

@@ -1,9 +1,9 @@
 import { Head, useForm } from '@inertiajs/react';
+import AvatarUploader from '@/Components/Admin/AvatarUploader';
 import { CalendarDays, Mail, Phone, Save, ShieldCheck, User } from 'lucide-react';
 import FormField from '@/Components/Form/FormField';
 import SubmitButton from '@/Components/Form/SubmitButton';
 import TextInput from '@/Components/Form/TextInput';
-import Avatar from '@/Components/Panel/Avatar';
 import FormSection from '@/Components/Panel/FormSection';
 import PageTitle from '@/Components/Panel/PageTitle';
 import AdminLayout from '@/Layouts/AdminLayout';
@@ -18,9 +18,9 @@ function ProfileSummary({ profile }) {
     return (
         <section className="mb-5 overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-xs">
             <div className="h-24 bg-gradient-to-r from-brand-800 via-brand-700 to-brand-600" />
-            <div className="flex flex-col gap-4 px-5 pb-5 sm:flex-row sm:items-end sm:px-6">
-                <Avatar name={profile.name} className="-mt-10 size-20 text-xl ring-4 ring-white" />
-                <div className="min-w-0 flex-1">
+            <div className="px-5 pb-5 sm:px-6">
+                <AvatarUploader name={profile.name} src={profile.avatar} />
+                <div className="mt-4 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                         <h2 className="truncate font-display text-xl font-bold text-ink">{profile.name}</h2>
                         <span className="inline-flex items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-semibold text-brand-700 ring-1 ring-brand-100">

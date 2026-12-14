@@ -68,8 +68,8 @@ class PanelAccessTest extends TestCase
                 ->where('messagesBySubject.0.count', 2)
                 ->has('recentMessages', 3)
                 ->has('recentUsers', 4)
-                ->where('notifications.unread', 2)
-                ->has('notifications.latest', 2)
+                ->where('notifications.unreadContacts', 2)
+                ->where('notifications.unread', 0)
             );
     }
 

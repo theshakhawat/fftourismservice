@@ -117,7 +117,7 @@ function MobileMenu({ open, onClose, currentUrl }) {
                 )}
 
                 <div className="mt-3 grid grid-cols-2 gap-3 border-t border-gray-100 pt-4">
-                    <Button href="/#packages" onClick={onClose}>
+                    <Button href="/packages" onClick={onClose}>
                         Book Now
                     </Button>
                     <SmartLink
@@ -172,7 +172,7 @@ export default function Navbar() {
                     >
                         <Search className="size-[18px]" />
                     </button>
-                    <Button href="/#packages" className="hidden sm:inline-flex">
+                    <Button href="/packages" className="hidden sm:inline-flex">
                         Book Now
                     </Button>
                     <SmartLink

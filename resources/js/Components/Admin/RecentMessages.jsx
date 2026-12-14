@@ -1,4 +1,5 @@
-import { Inbox } from 'lucide-react';
+import { Link } from '@inertiajs/react';
+import { ArrowRight, Inbox } from 'lucide-react';
 import Avatar from '@/Components/Panel/Avatar';
 import PanelCard from '@/Components/Panel/PanelCard';
 import { cn } from '@/Utils/format';
@@ -22,6 +23,14 @@ export default function RecentMessages({ messages }) {
         <PanelCard
             title="Latest Messages"
             description="Most recent contact form submissions"
+            action={
+                <Link
+                    href="/admin/contacts"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-brand-700 hover:text-brand-800"
+                >
+                    View all <ArrowRight className="size-3.5" />
+                </Link>
+            }
             className="h-full"
             bodyClassName="p-0 sm:p-0 mt-4"
         >
@@ -49,9 +58,15 @@ export default function RecentMessages({ messages }) {
                                         <div className="flex items-center gap-3">
                                             <Avatar name={message.name} className="size-8 text-[10px]" />
                                             <div className="min-w-0">
-                                                <p className={cn('truncate text-ink', message.is_unread ? 'font-semibold' : 'font-medium')}>
+                                                <Link
+                                                    href={`/admin/contacts/${message.id}`}
+                                                    className={cn(
+                                                        'block truncate text-ink hover:text-brand-700 hover:underline',
+                                                        message.is_unread ? 'font-semibold' : 'font-medium',
+                                                    )}
+                                                >
                                                     {message.name}
-                                                </p>
+                                                </Link>
                                                 <p className="max-w-[260px] truncate text-xs text-gray-500">{message.excerpt}</p>
                                             </div>
                                         </div>

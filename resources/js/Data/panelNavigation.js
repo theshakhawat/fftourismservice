@@ -1,7 +1,10 @@
 import {
+    Bell,
     BookOpenText,
+    CalendarCheck,
     Compass,
     Inbox,
+    Info,
     KeyRound,
     LayoutDashboard,
     LifeBuoy,
@@ -9,6 +12,7 @@ import {
     MessageSquareQuote,
     Newspaper,
     Package,
+    PhoneCall,
     Settings,
     Sparkles,
     UserRound,
@@ -27,7 +31,7 @@ export const userNavigation = [
         heading: 'My Account',
         items: [
             { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-            { label: 'Explore Packages', href: '/#packages', icon: Compass },
+            { label: 'Explore Packages', href: '/packages', icon: Compass },
             { label: 'Help & Support', href: '/contact', icon: LifeBuoy },
         ],
     },
@@ -37,13 +41,16 @@ export const userNavigation = [
 export const adminNavigation = [
     {
         heading: 'Overview',
-        items: [{ label: 'Dashboard', href: '/admin', icon: LayoutDashboard }],
+        items: [
+            { label: 'Dashboard', href: '/admin', icon: LayoutDashboard },
+            { label: 'Notifications', href: '/admin/notifications', icon: Bell, badge: 'unread' },
+        ],
     },
     {
         heading: 'Catalogue',
         items: [
-            { label: 'Tour Packages', href: '/admin/packages', icon: Package, soon: true },
-            { label: 'Destinations', href: '/admin/destinations', icon: MapPinned, soon: true },
+            { label: 'Tour Packages', href: '/admin/packages', icon: Package },
+            { label: 'Destinations', href: '/admin/destinations', icon: MapPinned },
             { label: 'Services', href: '/admin/services', icon: Sparkles, soon: true },
         ],
     },
@@ -57,9 +64,17 @@ export const adminNavigation = [
     {
         heading: 'Customers',
         items: [
-            { label: 'Messages', href: '/admin/messages', icon: Inbox, soon: true, badge: 'unread' },
+            { label: 'Bookings', href: '/admin/bookings', icon: CalendarCheck, badge: 'pendingBookings' },
+            { label: 'Contacts', href: '/admin/contacts', icon: Inbox, badge: 'unreadContacts' },
             { label: 'Travelers', href: '/admin/users', icon: Users, soon: true },
             { label: 'Subscribers', href: '/admin/subscribers', icon: Newspaper, soon: true },
+        ],
+    },
+    {
+        heading: 'Website',
+        items: [
+            { label: 'About Page', href: '/admin/settings/about', icon: Info },
+            { label: 'Contact Info', href: '/admin/settings/contact', icon: PhoneCall },
         ],
     },
     {
@@ -78,10 +93,18 @@ export const adminAccountLinks = [
     { label: 'Change Password', href: '/admin/password', icon: KeyRound },
 ];
 
+/** Panel home pages are only active on exactly their own URL. */
+const ROOT_PATHS = ['/admin', '/dashboard'];
+
+/** Whether a sidebar link should be highlighted for the current path (e.g. /admin/contacts/5 → Contacts). */
+export function isNavigationItemActive(path, href) {
+    return path === href || (!ROOT_PATHS.includes(href) && path.startsWith(`${href}/`));
+}
+
 /** Finds the navigation item for the current path (used for breadcrumbs). */
 export function findNavigationItem(groups, path) {
     for (const group of groups) {
-        const item = group.items.find((entry) => entry.href === path);
+        const item = group.items.find((entry) => isNavigationItemActive(path, entry.href));
 
         if (item) {
             return { group, item };

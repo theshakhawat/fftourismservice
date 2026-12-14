@@ -15,7 +15,7 @@ export default function UserMenu({ links = [] }) {
     return (
         <Menu as="div" className="relative">
             <MenuButton className="flex items-center gap-2.5 rounded-full py-1 pr-2 pl-1 transition-colors hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 data-open:bg-gray-100">
-                <Avatar name={user.name} />
+                <Avatar name={user.name} src={user.avatar} />
                 <span className="hidden text-left leading-tight sm:block">
                     <span className="block max-w-40 truncate text-sm font-semibold text-ink">{user.name}</span>
                     <span className="block text-xs text-gray-500">{user.role_label}</span>
@@ -29,7 +29,7 @@ export default function UserMenu({ links = [] }) {
                 className="z-50 w-64 origin-top-right rounded-xl bg-white p-1.5 shadow-float ring-1 ring-black/5 [--anchor-gap:8px] transition duration-150 ease-out focus:outline-none data-closed:scale-95 data-closed:opacity-0"
             >
                 <div className="flex items-center gap-3 px-3 py-2.5">
-                    <Avatar name={user.name} />
+                    <Avatar name={user.name} src={user.avatar} />
                     <div className="min-w-0">
                         <p className="truncate text-sm font-semibold text-ink">{user.name}</p>
                         <p className="truncate text-xs text-gray-500">{user.email}</p>

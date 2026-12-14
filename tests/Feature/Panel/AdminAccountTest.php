@@ -5,7 +5,9 @@ namespace Tests\Feature\Panel;
 use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -163,6 +165,95 @@ class AdminAccountTest extends TestCase
         ])->assertRedirect(route('user.dashboard'));
 
         $this->assertTrue(Hash::check('password', $traveler->refresh()->password));
+    }
+
+    public function test_admin_can_upload_a_profile_photo_shown_in_the_navbar(): void
+    {
+        Storage::fake('public');
+        $admin = $this->admin();
+
+        $this->actingAs($admin)
+            ->from(route('admin.profile.edit'))
+            ->post(route('admin.profile.avatar.update'), [
+                'avatar' => UploadedFile::fake()->image('me.jpg', 400, 400),
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('admin.profile.edit'))
+            ->assertInertiaFlash('success', 'Your profile photo has been updated.');
+
+        $path = $admin->refresh()->avatar;
+
+        $this->assertStringStartsWith('avatars/', $path);
+        Storage::disk('public')->assertExists($path);
+
+        $url = Storage::disk('public')->url($path);
+
+        $this->actingAs($admin)
+            ->get(route('admin.profile.edit'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('auth.user.avatar', $url)
+                ->where('profile.avatar', $url)
+            );
+    }
+
+    public function test_new_photo_replaces_and_deletes_the_old_one(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('avatars/old.jpg', 'image');
+        $admin = $this->admin(['avatar' => 'avatars/old.jpg']);
+
+        $this->actingAs($admin)->post(route('admin.profile.avatar.update'), [
+            'avatar' => UploadedFile::fake()->image('new.png', 300, 300),
+        ])->assertSessionHasNoErrors();
+
+        Storage::disk('public')->assertMissing('avatars/old.jpg');
+        Storage::disk('public')->assertExists($admin->refresh()->avatar);
+    }
+
+    public function test_admin_can_remove_their_profile_photo(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('avatars/me.jpg', 'image');
+        $admin = $this->admin(['avatar' => 'avatars/me.jpg']);
+
+        $this->actingAs($admin)
+            ->delete(route('admin.profile.avatar.destroy'))
+            ->assertInertiaFlash('success', 'Your profile photo has been removed.');
+
+        $this->assertNull($admin->refresh()->avatar);
+        Storage::disk('public')->assertMissing('avatars/me.jpg');
+    }
+
+    public function test_profile_photo_must_be_a_reasonable_image(): void
+    {
+        Storage::fake('public');
+        $admin = $this->admin();
+
+        $this->actingAs($admin)->post(route('admin.profile.avatar.update'), [
+            'avatar' => UploadedFile::fake()->create('cv.pdf', 50, 'application/pdf'),
+        ])->assertSessionHasErrors('avatar');
+
+        $this->actingAs($admin)->post(route('admin.profile.avatar.update'), [
+            'avatar' => UploadedFile::fake()->image('tiny.png', 40, 40),
+        ])->assertSessionHasErrors('avatar');
+
+        $this->actingAs($admin)->post(route('admin.profile.avatar.update'), [
+            'avatar' => UploadedFile::fake()->image('huge.jpg', 800, 800)->size(3000),
+        ])->assertSessionHasErrors('avatar');
+
+        $this->assertNull($admin->refresh()->avatar);
+    }
+
+    public function test_travelers_cannot_use_the_admin_photo_upload(): void
+    {
+        Storage::fake('public');
+        $traveler = User::factory()->create();
+
+        $this->actingAs($traveler)->post(route('admin.profile.avatar.update'), [
+            'avatar' => UploadedFile::fake()->image('me.jpg', 400, 400),
+        ])->assertRedirect(route('user.dashboard'));
+
+        $this->assertNull($traveler->refresh()->avatar);
     }
 
     public function test_guests_are_sent_to_login(): void

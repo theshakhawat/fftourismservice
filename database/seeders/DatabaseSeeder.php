@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
             ServiceSeeder::class,
             TestimonialSeeder::class,
             BlogPostSeeder::class,
+            AboutPageSeeder::class,
         ]);
     }
 }

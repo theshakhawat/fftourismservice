@@ -42,11 +42,15 @@ return [
         'https://maps.google.com/maps?q=Road%205%2C%20Dhanmondi%2C%20Dhaka%201205&z=15&output=embed',
     ),
 
-    'socials' => [
-        'facebook' => env('SITE_FACEBOOK_URL', '#'),
-        'instagram' => env('SITE_INSTAGRAM_URL', '#'),
-        'youtube' => env('SITE_YOUTUBE_URL', '#'),
-        'linkedin' => env('SITE_LINKEDIN_URL', '#'),
-    ],
+    /*
+    | Default social links, used until an admin manages them under Contact Info.
+    | Each: name, icon (a key from UpdateContactSettingsRequest::SOCIAL_ICONS), url, is_active.
+    */
+    'socials' => array_values(array_filter([
+        ['name' => 'Facebook', 'icon' => 'facebook', 'url' => env('SITE_FACEBOOK_URL'), 'is_active' => true],
+        ['name' => 'Instagram', 'icon' => 'instagram', 'url' => env('SITE_INSTAGRAM_URL'), 'is_active' => true],
+        ['name' => 'YouTube', 'icon' => 'youtube', 'url' => env('SITE_YOUTUBE_URL'), 'is_active' => true],
+        ['name' => 'LinkedIn', 'icon' => 'linkedin', 'url' => env('SITE_LINKEDIN_URL'), 'is_active' => true],
+    ], fn (array $social): bool => filled($social['url']) && $social['url'] !== '#')),
 
 ];

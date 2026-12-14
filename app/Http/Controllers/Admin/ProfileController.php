@@ -23,6 +23,7 @@ class ProfileController extends Controller
                 'name' => $user->name,
                 'email' => $user->email,
                 'phone' => $user->phone ?? '',
+                'avatar' => $user->avatarUrl(),
                 'role' => $user->role->label(),
                 'member_since' => $user->created_at?->format('j F Y'),
                 'updated' => $user->updated_at?->diffForHumans(),

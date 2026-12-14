@@ -35,7 +35,7 @@ export default function Dashboard({ account, recommendedPackages }) {
                         Browse our latest tour packages or talk to our travel experts to plan a trip that fits you.
                     </p>
                     <div className="mt-5 flex flex-wrap gap-3">
-                        <Button href="/#packages" variant="white" rounded="full">
+                        <Button href="/packages" variant="white" rounded="full">
                             <Compass className="size-4" /> Explore Packages
                         </Button>
                         <Button href="/contact" variant="outline" rounded="full">
@@ -71,7 +71,7 @@ export default function Dashboard({ account, recommendedPackages }) {
                         <p className="mt-1 max-w-sm text-sm text-gray-500">
                             When you book a tour, it will show up here with its dates and status.
                         </p>
-                        <Button href="/#packages" className="mt-5" rounded="full">
+                        <Button href="/packages" className="mt-5" rounded="full">
                             Find a Tour
                         </Button>
                     </div>

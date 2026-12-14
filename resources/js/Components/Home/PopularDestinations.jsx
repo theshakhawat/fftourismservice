@@ -14,7 +14,7 @@ export default function PopularDestinations({ destinations = [] }) {
                     tag="Top Destinations"
                     title="Popular Destinations"
                     description="Explore our most loved travel spots in Bangladesh and around the world."
-                    action={{ label: 'View All Destinations', href: '/#destinations' }}
+                    action={{ label: 'View All Destinations', href: '/destinations' }}
                 />
             </Container>
 

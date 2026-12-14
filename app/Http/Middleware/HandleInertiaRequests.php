@@ -2,8 +2,12 @@
 
 namespace App\Http\Middleware;
 
+use App\Http\Controllers\Admin\NotificationController;
+use App\Models\Booking;
 use App\Models\ContactMessage;
+use App\Models\Setting;
 use Illuminate\Http\Request;
+use Illuminate\Notifications\DatabaseNotification;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -38,7 +42,7 @@ class HandleInertiaRequests extends Middleware
     {
         return [
             ...parent::share($request),
-            'site' => config('site'),
+            'site' => fn () => [...config('site'), ...Setting::contact(), 'socials' => Setting::visibleSocials()],
             'auth' => [
                 'user' => fn () => $this->authenticatedUser($request),
             ],
@@ -49,7 +53,7 @@ class HandleInertiaRequests extends Middleware
     /**
      * The signed-in user's public details, or null for guests.
      *
-     * @return array{id: int, name: string, email: string, role: string, role_label: string}|null
+     * @return array{id: int, name: string, email: string, avatar: string|null, role: string, role_label: string}|null
      */
     private function authenticatedUser(Request $request): ?array
     {
@@ -63,35 +67,33 @@ class HandleInertiaRequests extends Middleware
             'id' => $user->id,
             'name' => $user->name,
             'email' => $user->email,
+            'avatar' => $user->avatarUrl(),
             'role' => $user->role->value,
             'role_label' => $user->role->label(),
         ];
     }
 
     /**
-     * Unread contact messages for the admin top bar; null for everyone else.
+     * The admin's notification bell and sidebar badges; null for everyone else.
      *
-     * @return array{unread: int, latest: array<int, array{id: int, name: string, subject: string, received: string}>}|null
+     * @return array{unread: int, unreadContacts: int, pendingBookings: int, latest: array<int, array<string, mixed>>}|null
      */
     private function adminNotifications(Request $request): ?array
     {
-        if (! $request->user()?->isAdmin()) {
+        $user = $request->user();
+
+        if (! $user?->isAdmin()) {
             return null;
         }
 
         return [
-            'unread' => ContactMessage::query()->unread()->count(),
-            'latest' => ContactMessage::query()
-                ->unread()
-                ->latest()
-                ->take(4)
+            'unread' => $user->unreadNotifications()->count(),
+            'unreadContacts' => ContactMessage::query()->unread()->count(),
+            'pendingBookings' => Booking::query()->pending()->count(),
+            'latest' => $user->notifications()
+                ->take(5)
                 ->get()
-                ->map(fn (ContactMessage $message) => [
-                    'id' => $message->id,
-                    'name' => $message->name,
-                    'subject' => $message->subject->label(),
-                    'received' => $message->created_at->diffForHumans(),
-                ])
+                ->map(fn (DatabaseNotification $notification) => NotificationController::present($notification))
                 ->all(),
         ];
     }

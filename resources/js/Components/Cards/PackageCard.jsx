@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { BedDouble, Bus, Heart, Utensils } from 'lucide-react';
 import Button from '@/Components/Common/Button';
+import SmartLink from '@/Components/Common/SmartLink';
 import { cn, formatPrice } from '@/Utils/format';
 
 const inclusionMeta = {
@@ -9,8 +10,9 @@ const inclusionMeta = {
     meals: { label: 'Meals', icon: Utensils },
 };
 
-export default function PackageCard({ tourPackage, bookHref = '/contact', className }) {
+export default function PackageCard({ tourPackage, className }) {
     const [liked, setLiked] = useState(false);
+    const href = `/packages/${tourPackage.slug}`;
 
     return (
         <article
@@ -35,7 +37,11 @@ export default function PackageCard({ tourPackage, bookHref = '/contact', classN
 
             <div className="flex flex-1 flex-col p-4">
                 <div className="flex items-start justify-between gap-2">
-                    <h3 className="text-[17px] leading-snug font-semibold text-ink">{tourPackage.title}</h3>
+                    <h3 className="text-[17px] leading-snug font-semibold text-ink">
+                        <SmartLink href={href} className="transition-colors hover:text-brand-700">
+                            {tourPackage.title}
+                        </SmartLink>
+                    </h3>
                     <button
                         type="button"
                         onClick={() => setLiked(!liked)}
@@ -71,7 +77,7 @@ export default function PackageCard({ tourPackage, bookHref = '/contact', classN
                         <span className="font-display text-lg font-bold">{formatPrice(tourPackage.price)}</span>
                         <span className="text-xs text-gray-500"> / person</span>
                     </p>
-                    <Button href={bookHref} size="sm">
+                    <Button href={href} size="sm">
                         Book Now
                     </Button>
                 </div>

@@ -3,7 +3,7 @@ import { Mail, MapPin, Phone } from 'lucide-react';
 import Container from '@/Components/Common/Container';
 import Logo from '@/Components/Common/Logo';
 import SmartLink from '@/Components/Common/SmartLink';
-import { FacebookIcon, InstagramIcon, LinkedinIcon, YoutubeIcon } from '@/Components/Icons/SocialIcons';
+import { SocialIcon } from '@/Components/Icons/SocialIcons';
 import { footerQuickLinks, footerServiceLinks } from '@/Data/navigation';
 import NewsletterForm from './NewsletterForm';
 
@@ -28,12 +28,7 @@ function FooterLinks({ links }) {
 export default function Footer() {
     const { site } = usePage().props;
 
-    const socials = [
-        { label: 'Facebook', href: site.socials.facebook, icon: FacebookIcon },
-        { label: 'Instagram', href: site.socials.instagram, icon: InstagramIcon },
-        { label: 'YouTube', href: site.socials.youtube, icon: YoutubeIcon },
-        { label: 'LinkedIn', href: site.socials.linkedin, icon: LinkedinIcon },
-    ];
+    const socials = site.socials ?? [];
 
     return (
         <footer className="bg-footer text-gray-300">
@@ -41,15 +36,18 @@ export default function Footer() {
                 <div className="col-span-2 md:col-span-3 lg:col-span-1">
                     <Logo variant="light" />
                     <p className="mt-4 max-w-xs text-sm leading-relaxed text-gray-300">{site.description}</p>
-                    <div className="mt-5 flex gap-2">
-                        {socials.map(({ label, href, icon: Icon }) => (
+                    <div className="mt-5 flex flex-wrap gap-2">
+                        {socials.map((social, index) => (
                             <a
-                                key={label}
-                                href={href}
-                                aria-label={label}
+                                key={index}
+                                href={social.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label={social.name}
+                                title={social.name}
                                 className="grid size-8 place-items-center rounded bg-white/10 text-white transition-colors hover:bg-brand-600"
                             >
-                                <Icon />
+                                <SocialIcon icon={social.icon} />
                             </a>
                         ))}
                     </div>

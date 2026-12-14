@@ -45,7 +45,7 @@ export default function PackagesOverview({ packages }) {
                                     </td>
                                     <td className="px-5 py-3 text-right sm:px-6">
                                         {tourPackage.is_featured ? (
-                                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700">
+                                            <span className="inline-flex items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-semibold text-brand-700">
                                                 <Star className="size-3 fill-current" /> Featured
                                             </span>
                                         ) : (

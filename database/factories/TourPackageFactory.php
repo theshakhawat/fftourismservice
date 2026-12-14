@@ -22,6 +22,7 @@ class TourPackageFactory extends Factory
     {
         $title = fake()->unique()->words(3, true);
         $days = fake()->numberBetween(2, 7);
+        $price = fake()->numberBetween(50, 500) * 100;
 
         return [
             'destination_id' => Destination::factory(),
@@ -30,7 +31,10 @@ class TourPackageFactory extends Factory
             'tour_type' => fake()->randomElement(TourType::cases()),
             'duration_days' => $days,
             'duration_nights' => $days - 1,
-            'price' => fake()->numberBetween(50, 500) * 100,
+            'price' => $price,
+            'child_price' => intdiv($price * 7, 1000) * 100,
+            'max_children' => 6,
+            'max_infants' => 3,
             'image' => null,
             'inclusions' => ['hotel', 'transport', 'meals'],
             'is_featured' => true,

@@ -47,7 +47,7 @@ export default function CallToAction({
     title = 'Ready for Your Next Adventure?',
     description = 'Book your dream trip today and create unforgettable memories.',
     actionLabel = 'Book a Tour Now',
-    actionHref = '/#packages',
+    actionHref = '/packages',
 }) {
     return (
         <section className="relative isolate overflow-hidden">

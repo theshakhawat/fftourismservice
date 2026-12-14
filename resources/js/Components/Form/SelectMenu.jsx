@@ -18,6 +18,8 @@ export default function SelectMenu({
     className,
     buttonClassName,
     optionsClassName,
+    showSelectedIcon = false,
+    'aria-label': ariaLabel,
 }) {
     const selected = options.find((option) => option.value === value);
 
@@ -27,12 +29,16 @@ export default function SelectMenu({
                 {label && <Label className={labelClassName}>{label}</Label>}
 
                 <ListboxButton
+                    aria-label={ariaLabel}
                     className={cn(
                         'group flex w-full items-center justify-between gap-2 text-left focus:outline-none',
                         buttonClassName,
                     )}
                 >
-                    <span className={cn('truncate', !selected && 'text-gray-400')}>{selected?.label ?? placeholder}</span>
+                    <span className={cn('flex min-w-0 items-center gap-2.5', !selected && 'text-gray-400')}>
+                        {showSelectedIcon && selected?.icon && <selected.icon className="size-4 shrink-0 text-gray-500" aria-hidden="true" />}
+                        <span className="truncate">{selected?.label ?? placeholder}</span>
+                    </span>
                     <ChevronDown
                         className="size-3.5 shrink-0 text-gray-400 transition-transform duration-200 group-data-open:rotate-180 group-data-open:text-brand-600"
                         aria-hidden="true"

@@ -15,7 +15,7 @@ export default function TourPackages({ packages = [], filtered = false }) {
                     tag={filtered ? 'Search Results' : 'Featured Packages'}
                     title="Our Tour Packages"
                     description="Handpicked tours for every kind of traveler."
-                    action={{ label: 'View All Packages', href: '/#packages' }}
+                    action={{ label: 'View All Packages', href: '/packages' }}
                 />
 
                 {packages.length > 0 ? (

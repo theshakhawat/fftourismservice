@@ -3,6 +3,7 @@ import { LogOut } from 'lucide-react';
 import Logo from '@/Components/Common/Logo';
 import SmartLink from '@/Components/Common/SmartLink';
 import Avatar from '@/Components/Panel/Avatar';
+import { isNavigationItemActive } from '@/Data/panelNavigation';
 import { cn } from '@/Utils/format';
 
 const tones = {
@@ -104,7 +105,7 @@ export default function Sidebar({ label, groups, tone = 'light', onNavigate }) {
                                 <li key={item.label}>
                                     <NavLink
                                         item={item}
-                                        active={currentPath === item.href}
+                                        active={isNavigationItemActive(currentPath, item.href)}
                                         styles={styles}
                                         count={item.badge ? (props.notifications?.[item.badge] ?? 0) : 0}
                                         onNavigate={onNavigate}
@@ -117,7 +118,7 @@ export default function Sidebar({ label, groups, tone = 'light', onNavigate }) {
             </nav>
 
             <div className={cn('flex items-center gap-3 border-t p-4', styles.divider)}>
-                <Avatar name={user.name} />
+                <Avatar name={user.name} src={user.avatar} />
                 <div className="min-w-0 flex-1 leading-tight">
                     <p className={cn('truncate text-sm font-semibold', styles.name)}>{user.name}</p>
                     <p className={cn('truncate text-xs', styles.meta)}>{user.email}</p>
