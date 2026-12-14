@@ -1,11 +1,75 @@
 <?php
 
+use App\Http\Controllers\Admin\AboutSettingsController as AdminAboutSettingsController;
+use App\Http\Controllers\Admin\BlogCategoryController as AdminBlogCategoryController;
+use App\Http\Controllers\Admin\BlogCommentController as AdminBlogCommentController;
+use App\Http\Controllers\Admin\BlogImageController as AdminBlogImageController;
+use App\Http\Controllers\Admin\BlogPostController as AdminBlogPostController;
+use App\Http\Controllers\Admin\BookingController as AdminBookingController;
+use App\Http\Controllers\Admin\ContactMessageController as AdminContactMessageController;
+use App\Http\Controllers\Admin\ContactSettingsController as AdminContactSettingsController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\DestinationController as AdminDestinationController;
+use App\Http\Controllers\Admin\FooterSettingsController as AdminFooterSettingsController;
+use App\Http\Controllers\Admin\NavigationSettingsController as AdminNavigationSettingsController;
+use App\Http\Controllers\Admin\NotificationController as AdminNotificationController;
+use App\Http\Controllers\Admin\PasswordController as AdminPasswordController;
+use App\Http\Controllers\Admin\ProfileAvatarController as AdminProfileAvatarController;
+use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
+use App\Http\Controllers\Admin\ServiceController as AdminServiceController;
+use App\Http\Controllers\Admin\TestimonialController as AdminTestimonialController;
+use App\Http\Controllers\Admin\TourPackageController as AdminTourPackageController;
+use App\Http\Controllers\Admin\TourTypeController as AdminTourTypeController;
+use App\Http\Controllers\Admin\VisaController as AdminVisaController;
+use App\Http\Controllers\Frontend\AboutController;
+use App\Http\Controllers\Frontend\BlogCommentController;
+use App\Http\Controllers\Frontend\BlogController;
+use App\Http\Controllers\Frontend\BlogPostLikeController;
+use App\Http\Controllers\Frontend\BookingController;
 use App\Http\Controllers\Frontend\ContactController;
+use App\Http\Controllers\Frontend\DestinationController;
 use App\Http\Controllers\Frontend\HomeController;
 use App\Http\Controllers\Frontend\NewsletterSubscriptionController;
+use App\Http\Controllers\Frontend\PackageInquiryController;
+use App\Http\Controllers\Frontend\TourPackageController;
+use App\Http\Controllers\Frontend\VisaApplicationController;
+use App\Http\Controllers\Frontend\VisaController;
+use App\Http\Controllers\User\DashboardController as UserDashboardController;
 use Illuminate\Support\Facades\Route;
 
+/*
+| Public website
+*/
 Route::get('/', [HomeController::class, 'index'])->name('home');
+
+Route::get('/destinations', [DestinationController::class, 'index'])->name('destinations.index');
+Route::get('/destinations/{destination:slug}', [DestinationController::class, 'show'])->name('destinations.show');
+
+Route::get('/packages', [TourPackageController::class, 'index'])->name('packages.index');
+Route::get('/packages/{tourPackage:slug}', [TourPackageController::class, 'show'])->name('packages.show');
+Route::post('/packages/{tourPackage:slug}/bookings', [BookingController::class, 'store'])
+    ->middleware('throttle:5,1')
+    ->name('packages.bookings.store');
+Route::post('/packages/{tourPackage:slug}/inquiries', [PackageInquiryController::class, 'store'])
+    ->middleware('throttle:5,1')
+    ->name('packages.inquiries.store');
+
+Route::get('/visa', [VisaController::class, 'index'])->name('visas.index');
+Route::get('/visa/{visa:slug}', [VisaController::class, 'show'])->name('visas.show');
+Route::post('/visa/{visa:slug}/applications', [VisaApplicationController::class, 'store'])
+    ->middleware('throttle:5,1')
+    ->name('visas.applications.store');
+
+Route::get('/about', [AboutController::class, 'index'])->name('about');
+
+Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
+Route::get('/blog/{post:slug}', [BlogController::class, 'show'])->name('blog.show');
+Route::post('/blog/{post:slug}/comments', [BlogCommentController::class, 'store'])
+    ->middleware('throttle:6,1')
+    ->name('blog.comments.store');
+Route::post('/blog/{post:slug}/like', [BlogPostLikeController::class, 'store'])
+    ->middleware('throttle:30,1')
+    ->name('blog.like');
 
 Route::get('/contact', [ContactController::class, 'index'])->name('contact');
 Route::post('/contact', [ContactController::class, 'store'])
@@ -15,3 +79,86 @@ Route::post('/contact', [ContactController::class, 'store'])
 Route::post('/newsletter', [NewsletterSubscriptionController::class, 'store'])
     ->middleware('throttle:6,1')
     ->name('newsletter.subscribe');
+
+/*
+| User panel (travelers)
+*/
+Route::middleware(['auth', 'role:user'])
+    ->name('user.')
+    ->group(function () {
+        Route::get('/dashboard', [UserDashboardController::class, 'index'])->name('dashboard');
+    });
+
+/*
+| Admin panel
+*/
+Route::middleware(['auth', 'role:admin'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+        Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+
+        Route::resource('destinations', AdminDestinationController::class)
+            ->only(['index', 'store', 'update', 'destroy']);
+
+        Route::resource('packages', AdminTourPackageController::class)
+            ->except('show')
+            ->parameters(['packages' => 'tourPackage']);
+        Route::resource('tour-types', AdminTourTypeController::class)
+            ->only(['index', 'store', 'update', 'destroy'])
+            ->parameters(['tour-types' => 'tourType']);
+        Route::patch('/tour-types/{tourType}/move', [AdminTourTypeController::class, 'move'])->name('tour-types.move');
+        Route::patch('/services/{service}/move', [AdminServiceController::class, 'move'])->name('services.move');
+        Route::patch('/services/{service}/visibility', [AdminServiceController::class, 'visibility'])->name('services.visibility');
+        Route::resource('services', AdminServiceController::class)->only(['index', 'store', 'update', 'destroy']);
+        Route::put('/visas/contacts', [AdminVisaController::class, 'updateContacts'])->name('visas.contacts');
+        Route::patch('/visas/{visa}/move', [AdminVisaController::class, 'move'])->name('visas.move');
+        Route::patch('/visas/{visa}/visibility', [AdminVisaController::class, 'visibility'])->name('visas.visibility');
+        Route::resource('visas', AdminVisaController::class)->except('show');
+        Route::post('/posts/preview', [AdminBlogPostController::class, 'preview'])->name('posts.preview');
+        Route::post('/posts/images', [AdminBlogImageController::class, 'store'])->name('posts.images.store');
+        Route::resource('posts', AdminBlogPostController::class)->except('show');
+        Route::resource('blog-categories', AdminBlogCategoryController::class)
+            ->only(['index', 'store', 'update', 'destroy'])
+            ->parameters(['blog-categories' => 'category']);
+        Route::resource('comments', AdminBlogCommentController::class)->only(['index', 'update', 'destroy']);
+        Route::post('/comments/{comment}/reply', [AdminBlogCommentController::class, 'reply'])->name('comments.reply');
+        Route::put('/testimonials/section', [AdminTestimonialController::class, 'updateSection'])->name('testimonials.section');
+        Route::patch('/testimonials/{testimonial}/move', [AdminTestimonialController::class, 'move'])->name('testimonials.move');
+        Route::patch('/testimonials/{testimonial}/visibility', [AdminTestimonialController::class, 'visibility'])->name('testimonials.visibility');
+        Route::resource('testimonials', AdminTestimonialController::class)->only(['index', 'store', 'update', 'destroy']);
+        Route::resource('bookings', AdminBookingController::class)
+            ->only(['index', 'show', 'update', 'destroy']);
+        Route::resource('contacts', AdminContactMessageController::class)
+            ->only(['index', 'show', 'update', 'destroy'])
+            ->parameters(['contacts' => 'contactMessage']);
+
+        Route::get('/settings/contact', [AdminContactSettingsController::class, 'edit'])->name('settings.contact.edit');
+        Route::put('/settings/contact', [AdminContactSettingsController::class, 'update'])->name('settings.contact.update');
+        Route::get('/settings/navigation', [AdminNavigationSettingsController::class, 'edit'])->name('settings.navigation.edit');
+        Route::put('/settings/navigation', [AdminNavigationSettingsController::class, 'update'])->name('settings.navigation.update');
+        Route::delete('/settings/navigation', [AdminNavigationSettingsController::class, 'destroy'])->name('settings.navigation.destroy');
+        Route::get('/settings/footer', [AdminFooterSettingsController::class, 'edit'])->name('settings.footer.edit');
+        Route::put('/settings/footer', [AdminFooterSettingsController::class, 'update'])->name('settings.footer.update');
+        Route::delete('/settings/footer', [AdminFooterSettingsController::class, 'destroy'])->name('settings.footer.destroy');
+        Route::get('/settings/about', [AdminAboutSettingsController::class, 'edit'])->name('settings.about.edit');
+        Route::put('/settings/about', [AdminAboutSettingsController::class, 'update'])->name('settings.about.update');
+
+        Route::get('/notifications', [AdminNotificationController::class, 'index'])->name('notifications.index');
+        Route::post('/notifications/read-all', [AdminNotificationController::class, 'markAllAsRead'])
+            ->name('notifications.read-all');
+        Route::get('/notifications/{notification}', [AdminNotificationController::class, 'show'])
+            ->name('notifications.show');
+
+        Route::get('/profile', [AdminProfileController::class, 'edit'])->name('profile.edit');
+        Route::patch('/profile', [AdminProfileController::class, 'update'])->name('profile.update');
+        Route::post('/profile/avatar', [AdminProfileAvatarController::class, 'update'])->name('profile.avatar.update');
+        Route::delete('/profile/avatar', [AdminProfileAvatarController::class, 'destroy'])->name('profile.avatar.destroy');
+
+        Route::get('/password', [AdminPasswordController::class, 'edit'])->name('password.edit');
+        Route::put('/password', [AdminPasswordController::class, 'update'])
+            ->middleware('throttle:6,1')
+            ->name('password.update');
+    });
+
+require __DIR__.'/auth.php';

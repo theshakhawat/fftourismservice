@@ -2,13 +2,13 @@
 
 namespace Tests\Feature\Frontend;
 
-use App\Enums\TourType;
 use App\Models\BlogPost;
 use App\Models\Destination;
 use App\Models\Service;
 use App\Models\Testimonial;
 use App\Models\TourPackage;
 use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\TourTypeSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -26,7 +26,7 @@ class HomePageTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Home/Index')
+                ->component('Frontend/Home')
                 ->has('destinations', 5)
                 ->where('destinations.0.name', "Cox's Bazar")
                 ->has('packages', 4)
@@ -37,7 +37,8 @@ class HomePageTest extends TestCase
                 ->has('testimonials', 3)
                 ->has('posts', 3)
                 ->where('posts.0.published_at_formatted', 'Dec 5, 2026')
-                ->has('tourTypes', count(TourType::cases()))
+                ->has('tourTypes', count(TourTypeSeeder::TYPES))
+                ->where('tourTypes.0', ['value' => 'beach', 'label' => 'Beach Tour', 'icon' => 'palmtree'])
                 ->where('site.name', config('site.name'))
             );
     }
@@ -68,7 +69,7 @@ class HomePageTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('Home/Index')
+                ->component('Frontend/Home')
                 ->has('destinations', 0)
                 ->has('packages', 0)
             );
@@ -95,9 +96,9 @@ class HomePageTest extends TestCase
     public function test_search_filters_packages_by_destination_and_tour_type(): void
     {
         $sajek = Destination::factory()->create(['name' => 'Sajek Valley']);
-        TourPackage::factory()->for($sajek)->create(['title' => 'Hill Escape', 'tour_type' => TourType::Hill]);
-        TourPackage::factory()->notFeatured()->create(['title' => 'Sajek Budget Trip', 'tour_type' => TourType::Hill]);
-        TourPackage::factory()->create(['title' => 'Beach Fun', 'tour_type' => TourType::Beach]);
+        TourPackage::factory()->for($sajek)->create(['title' => 'Hill Escape', 'tour_type_id' => $this->tourType('hill')->id]);
+        TourPackage::factory()->notFeatured()->create(['title' => 'Sajek Budget Trip', 'tour_type_id' => $this->tourType('hill')->id]);
+        TourPackage::factory()->create(['title' => 'Beach Fun', 'tour_type_id' => $this->tourType('beach')->id]);
 
         $this->get('/?destination=sajek')
             ->assertInertia(fn (Assert $page) => $page

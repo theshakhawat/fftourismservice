@@ -21,7 +21,7 @@ class ContactMessageFactory extends Factory
         return [
             'name' => fake()->name(),
             'email' => fake()->safeEmail(),
-            'phone' => '+880 17'.fake()->numerify('##-######'),
+            'phone' => '017'.fake()->numerify('########'),
             'subject' => fake()->randomElement(ContactSubject::cases()),
             'message' => fake()->paragraph(),
             'ip_address' => fake()->ipv4(),

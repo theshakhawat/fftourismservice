@@ -15,7 +15,7 @@ export default function TravelServices({ services = [] }) {
                     title="Complete Travel Solutions"
                     description="Everything you need for a smooth and memorable journey."
                 />
-                <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6 lg:px-5">
+                <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:gap-5">
                     {services.map((service) => (
                         <ServiceCard key={service.id} service={service} />
                     ))}

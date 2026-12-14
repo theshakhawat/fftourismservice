@@ -5,7 +5,6 @@ namespace App\Http\Resources;
 use App\Models\Testimonial;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * @mixin Testimonial
@@ -23,7 +22,7 @@ class TestimonialResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'location' => $this->location,
-            'avatar' => $this->avatar ? Storage::disk('public')->url($this->avatar) : null,
+            'avatar' => $this->avatarUrl(),
             'message' => $this->message,
             'rating' => $this->rating,
         ];

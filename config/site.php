@@ -12,7 +12,7 @@ return [
     |
     */
 
-    'name' => env('SITE_NAME', 'FNF Tourism Service'),
+    'name' => env('SITE_NAME', 'FNF Tourism'),
 
     'tagline' => env('SITE_TAGLINE', 'Tour & Travel Agency'),
 
@@ -20,7 +20,7 @@ return [
 
     'description' => 'Your trusted travel partner for hassle-free and memorable journeys across Bangladesh and around the world.',
 
-    'phone' => env('SITE_PHONE', '+880 1712-345679'),
+    'phone' => env('SITE_PHONE', '01712345679'),
 
     'email' => env('SITE_EMAIL', 'info@fnftourismservice.com'),
 
@@ -29,7 +29,7 @@ return [
         'Dhaka - 1205, Bangladesh',
     ],
 
-    'whatsapp' => env('SITE_WHATSAPP', '+880 1712-345679'),
+    'whatsapp' => env('SITE_WHATSAPP', '01712345679'),
 
     'office_hours' => [
         ['days' => 'Saturday - Thursday', 'hours' => '9:00 AM - 8:00 PM'],
@@ -42,11 +42,15 @@ return [
         'https://maps.google.com/maps?q=Road%205%2C%20Dhanmondi%2C%20Dhaka%201205&z=15&output=embed',
     ),
 
-    'socials' => [
-        'facebook' => env('SITE_FACEBOOK_URL', '#'),
-        'instagram' => env('SITE_INSTAGRAM_URL', '#'),
-        'youtube' => env('SITE_YOUTUBE_URL', '#'),
-        'linkedin' => env('SITE_LINKEDIN_URL', '#'),
-    ],
+    /*
+    | Default social links, used until an admin manages them under Contact Info.
+    | Each: name, icon (a key from UpdateContactSettingsRequest::SOCIAL_ICONS), url, is_active.
+    */
+    'socials' => array_values(array_filter([
+        ['name' => 'Facebook', 'icon' => 'facebook', 'url' => env('SITE_FACEBOOK_URL'), 'is_active' => true],
+        ['name' => 'Instagram', 'icon' => 'instagram', 'url' => env('SITE_INSTAGRAM_URL'), 'is_active' => true],
+        ['name' => 'YouTube', 'icon' => 'youtube', 'url' => env('SITE_YOUTUBE_URL'), 'is_active' => true],
+        ['name' => 'LinkedIn', 'icon' => 'linkedin', 'url' => env('SITE_LINKEDIN_URL'), 'is_active' => true],
+    ], fn (array $social): bool => filled($social['url']) && $social['url'] !== '#')),
 
 ];

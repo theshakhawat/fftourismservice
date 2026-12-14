@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Frontend;
 
-use App\Enums\TourType;
+use App\Models\TourType;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -35,7 +35,7 @@ class SearchTourRequest extends FormRequest
             'destination' => ['nullable', 'string', 'max:100'],
             'travel_date' => ['nullable', 'date', 'after_or_equal:today'],
             'travelers' => ['nullable', 'integer', 'min:1', 'max:50'],
-            'tour_type' => ['nullable', Rule::enum(TourType::class)],
+            'tour_type' => ['nullable', 'string', Rule::exists(TourType::class, 'slug')],
         ];
     }
 

@@ -25,7 +25,17 @@ class ServiceFactory extends Factory
             'slug' => Str::slug($title),
             'icon' => fake()->randomElement(['plane', 'hotel', 'car', 'visa', 'group', 'corporate']),
             'description' => fake()->sentence(),
+            'link' => null,
+            'is_published' => true,
             'sort_order' => 0,
         ];
+    }
+
+    /**
+     * Indicate that the service is hidden from the website.
+     */
+    public function unpublished(): static
+    {
+        return $this->state(fn (array $attributes) => ['is_published' => false]);
     }
 }

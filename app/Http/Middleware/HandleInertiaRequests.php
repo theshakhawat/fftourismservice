@@ -2,7 +2,12 @@
 
 namespace App\Http\Middleware;
 
+use App\Http\Controllers\Admin\NotificationController;
+use App\Models\Booking;
+use App\Models\ContactMessage;
+use App\Models\Setting;
 use Illuminate\Http\Request;
+use Illuminate\Notifications\DatabaseNotification;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -37,7 +42,61 @@ class HandleInertiaRequests extends Middleware
     {
         return [
             ...parent::share($request),
-            'site' => config('site'),
+            'site' => fn () => [...config('site'), ...Setting::contact(), 'socials' => Setting::visibleSocials()],
+            'navigation' => fn () => Setting::visibleNavigation(),
+            'footer' => fn () => Setting::visibleFooter(),
+            'auth' => [
+                'user' => fn () => $this->authenticatedUser($request),
+            ],
+            'notifications' => fn () => $this->adminNotifications($request),
+        ];
+    }
+
+    /**
+     * The signed-in user's public details, or null for guests.
+     *
+     * @return array{id: int, name: string, email: string, avatar: string|null, role: string, role_label: string}|null
+     */
+    private function authenticatedUser(Request $request): ?array
+    {
+        $user = $request->user();
+
+        if ($user === null) {
+            return null;
+        }
+
+        return [
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'avatar' => $user->avatarUrl(),
+            'role' => $user->role->value,
+            'role_label' => $user->role->label(),
+        ];
+    }
+
+    /**
+     * The admin's notification bell and sidebar badges; null for everyone else.
+     *
+     * @return array{unread: int, unreadContacts: int, pendingBookings: int, latest: array<int, array<string, mixed>>}|null
+     */
+    private function adminNotifications(Request $request): ?array
+    {
+        $user = $request->user();
+
+        if (! $user?->isAdmin()) {
+            return null;
+        }
+
+        return [
+            'unread' => $user->unreadNotifications()->count(),
+            'unreadContacts' => ContactMessage::query()->unread()->count(),
+            'pendingBookings' => Booking::query()->pending()->count(),
+            'latest' => $user->notifications()
+                ->take(5)
+                ->get()
+                ->map(fn (DatabaseNotification $notification) => NotificationController::present($notification))
+                ->all(),
         ];
     }
 }

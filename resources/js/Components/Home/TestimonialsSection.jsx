@@ -2,8 +2,8 @@ import Container from '@/Components/Common/Container';
 import SectionHeader from '@/Components/Common/SectionHeader';
 import TestimonialSlider from './TestimonialSlider';
 
-export default function TestimonialsSection({ testimonials = [] }) {
-    if (testimonials.length === 0) {
+export default function TestimonialsSection({ testimonials = [], section }) {
+    if (testimonials.length === 0 || section?.is_visible === false) {
         return null;
     }
 
@@ -12,9 +12,9 @@ export default function TestimonialsSection({ testimonials = [] }) {
             <Container>
                 <SectionHeader
                     align="center"
-                    tag="Testimonials"
-                    title="What Our Travelers Say"
-                    description="Real stories from travelers who explored with us."
+                    tag={section?.tag || undefined}
+                    title={section?.title ?? 'What Our Travelers Say'}
+                    description={section?.description || undefined}
                 />
                 <div className="mx-auto mt-8 max-w-3xl rounded-2xl bg-white p-5 shadow-card ring-1 ring-black/5 sm:p-8">
                     <TestimonialSlider testimonials={testimonials} />

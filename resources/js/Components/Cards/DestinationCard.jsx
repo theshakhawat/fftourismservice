@@ -24,10 +24,12 @@ export default function DestinationCard({ destination, href = '/#packages', clas
             <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-3.5">
                 <div className="min-w-0">
                     <h3 className="truncate text-lg font-semibold text-white">{destination.name}</h3>
-                    <p className="mt-0.5 flex items-center gap-1 text-xs text-white/90">
-                        <MapPin className="size-3 shrink-0" />
-                        {destination.location}
-                    </p>
+                    {destination.location && (
+                        <p className="mt-0.5 flex items-center gap-1 text-xs text-white/90">
+                            <MapPin className="size-3 shrink-0" />
+                            {destination.location}
+                        </p>
+                    )}
                 </div>
                 <span className="grid size-8 shrink-0 place-items-center rounded-full border-2 border-white/90 text-white transition-colors group-hover:border-white group-hover:bg-white group-hover:text-brand-700">
                     <ArrowRight className="size-4" />

@@ -26,8 +26,20 @@ class BlogPostFactory extends Factory
             'excerpt' => fake()->sentence(15),
             'body' => fake()->paragraphs(4, true),
             'image' => null,
+            'tags' => [],
+            'is_featured' => false,
+            'allow_comments' => true,
+            'views' => 0,
             'published_at' => fake()->dateTimeBetween('-1 month', '-1 day'),
         ];
+    }
+
+    /**
+     * Indicate that the post goes live on a future date.
+     */
+    public function scheduled(): static
+    {
+        return $this->state(fn (array $attributes) => ['published_at' => now()->addWeek()]);
     }
 
     /**

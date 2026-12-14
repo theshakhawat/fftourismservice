@@ -25,6 +25,7 @@ class DestinationResource extends JsonResource
             'slug' => $this->slug,
             'location' => $this->location,
             'image' => $this->image ? Storage::disk('public')->url($this->image) : null,
+            'tours_count' => $this->whenCounted('tourPackages'),
         ];
     }
 }
