@@ -25,7 +25,7 @@ return [
         'enabled' => true,
         'tag' => 'Who We Are',
         'heading' => 'Your trusted travel partner in Bangladesh',
-        'body' => "FNF Tourism Service is a tour and travel agency based in Dhaka. We help families, friends, couples and companies travel across Bangladesh and abroad without the hassle of planning every detail themselves.\n\nFrom the beaches of Cox's Bazar and the hills of Sajek to Nepal and beyond, we put together complete trips: transport, hotels, meals, local guides and the paperwork in between. You choose where you want to go, and we take care of the rest.",
+        'body' => "FNF Tourism is a tour and travel agency based in Dhaka. We help families, friends, couples and companies travel across Bangladesh and abroad without the hassle of planning every detail themselves.\n\nFrom the beaches of Cox's Bazar and the hills of Sajek to Nepal and beyond, we put together complete trips: transport, hotels, meals, local guides and the paperwork in between. You choose where you want to go, and we take care of the rest.",
         'image' => null,
     ],
 

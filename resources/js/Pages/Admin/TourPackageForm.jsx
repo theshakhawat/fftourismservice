@@ -41,7 +41,7 @@ const inclusionOptions = [
 const emptyPackage = {
     title: '',
     destination_id: null,
-    tour_type: '',
+    tour_type_id: null,
     duration_days: 3,
     duration_nights: 2,
     price: '',
@@ -252,14 +252,14 @@ export default function TourPackageForm({ tourPackage, destinations, tourTypes }
                                 optionsClassName="w-[var(--button-width)] [--anchor-gap:6px]"
                             />
                         </FormField>
-                        <FormField label="Tour type" required error={errors.tour_type}>
+                        <FormField label="Tour type" required error={errors.tour_type_id}>
                             <SelectMenu
-                                value={data.tour_type}
-                                onChange={(value) => change('tour_type', value)}
+                                value={data.tour_type_id}
+                                onChange={(value) => change('tour_type_id', value)}
                                 options={tourTypes}
                                 placeholder="Choose a tour type"
                                 aria-label="Tour type"
-                                buttonClassName={selectButton(errors.tour_type)}
+                                buttonClassName={selectButton(errors.tour_type_id)}
                                 optionsClassName="w-[var(--button-width)] [--anchor-gap:6px]"
                             />
                         </FormField>

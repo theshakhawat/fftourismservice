@@ -6,6 +6,7 @@ import FormField from '@/Components/Form/FormField';
 import PasswordInput from '@/Components/Form/PasswordInput';
 import SubmitButton from '@/Components/Form/SubmitButton';
 import TextInput from '@/Components/Form/TextInput';
+import PhoneInput from '@/Components/Form/PhoneInput';
 import AuthLayout from '@/Layouts/AuthLayout';
 
 export default function Register() {
@@ -63,14 +64,11 @@ export default function Register() {
                     </FormField>
 
                     <FormField label="Phone" htmlFor="phone" error={errors.phone} hint="Optional">
-                        <TextInput
+                        <PhoneInput
                             id="phone"
-                            type="tel"
                             icon={Phone}
                             value={data.phone}
                             onChange={(e) => setData('phone', e.target.value)}
-                            autoComplete="tel"
-                            placeholder="+880 1XXX-XXXXXX"
                             error={errors.phone}
                         />
                     </FormField>

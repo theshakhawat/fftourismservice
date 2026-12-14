@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers\Frontend;
 
-use App\Enums\TourType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Frontend\PackageFilterRequest;
 use App\Http\Resources\TourPackageResource;
 use App\Models\TourPackage;
+use App\Models\TourType;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -47,7 +47,7 @@ class TourPackageController extends Controller
      */
     public function show(TourPackage $tourPackage): Response
     {
-        $tourPackage->load('destination');
+        $tourPackage->load(['destination', 'tourType']);
 
         $related = TourPackage::query()
             ->with('destination')
@@ -65,7 +65,7 @@ class TourPackageController extends Controller
                 'destination' => $tourPackage->destination
                     ? ['name' => $tourPackage->destination->name, 'slug' => $tourPackage->destination->slug]
                     : null,
-                'tour_type' => $tourPackage->tour_type->label(),
+                'tour_type' => $tourPackage->tourType?->name,
                 'duration' => $tourPackage->duration_label,
                 'price' => $tourPackage->price,
                 'child_price' => $tourPackage->child_price,

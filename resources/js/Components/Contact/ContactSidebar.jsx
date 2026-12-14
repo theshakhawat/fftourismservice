@@ -5,7 +5,9 @@ import { SocialIcon } from "@/Components/Icons/SocialIcons";
 export default function ContactSidebar() {
     const { site } = usePage().props;
     const tel = site.phone.replace(/[^+\d]/g, "");
-    const whatsapp = site.whatsapp ? site.whatsapp.replace(/\D/g, "") : null;
+    const whatsappDigits = site.whatsapp ? site.whatsapp.replace(/\D/g, "") : null;
+    // wa.me needs the country code: 01712345678 → 8801712345678.
+    const whatsapp = whatsappDigits?.startsWith("0") ? `88${whatsappDigits}` : whatsappDigits;
 
     const socials = site.socials ?? [];
 

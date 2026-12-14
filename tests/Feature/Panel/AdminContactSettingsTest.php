@@ -29,8 +29,8 @@ class AdminContactSettingsTest extends TestCase
     private function validPayload(array $overrides = []): array
     {
         return [
-            'phone' => '+880 1811-223344',
-            'whatsapp' => '+880 1811-223344',
+            'phone' => '01811223344',
+            'whatsapp' => '01811223344',
             'email' => 'Hello@FNFTourism.com',
             'address' => ['  Level 4, Gulshan Avenue ', '', 'Dhaka - 1212, Bangladesh'],
             'office_hours' => [
@@ -70,7 +70,7 @@ class AdminContactSettingsTest extends TestCase
 
         $this->get(route('contact'))
             ->assertInertia(fn (Assert $page) => $page
-                ->where('site.phone', '+880 1811-223344')
+                ->where('site.phone', '01811223344')
                 ->where('site.email', 'hello@fnftourism.com')
                 ->where('site.address', ['Level 4, Gulshan Avenue', 'Dhaka - 1212, Bangladesh'])
                 ->where('site.office_hours.1', ['days' => 'Friday - Saturday', 'hours' => 'Closed'])

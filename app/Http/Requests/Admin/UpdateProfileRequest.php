@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Models\User;
+use App\Rules\BangladeshiPhone;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -45,7 +46,7 @@ class UpdateProfileRequest extends FormRequest
                 'max:255',
                 Rule::unique(User::class)->ignore($this->user()->id),
             ],
-            'phone' => ['nullable', 'string', 'regex:/^[0-9+\-\s()]{6,20}$/'],
+            'phone' => ['nullable', 'string', new BangladeshiPhone],
         ];
     }
 
@@ -58,7 +59,6 @@ class UpdateProfileRequest extends FormRequest
     {
         return [
             'email.unique' => 'Another account already uses this email address.',
-            'phone.regex' => 'Please enter a valid phone number.',
         ];
     }
 }

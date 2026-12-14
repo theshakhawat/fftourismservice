@@ -31,6 +31,38 @@ class Setting extends Model
      */
     public const string ABOUT = 'about';
 
+    /**
+     * Key holding the navbar menu and button.
+     */
+    public const string NAVIGATION = 'navigation';
+
+    /**
+     * Key holding the footer columns, texts and switches.
+     */
+    public const string FOOTER = 'footer';
+
+    /**
+     * Key holding the "Call for visa information" phone list.
+     */
+    public const string VISA_CONTACTS = 'visa_contacts';
+
+    /**
+     * Key holding the heading and switch of the home page testimonials section.
+     */
+    public const string TESTIMONIALS = 'testimonials';
+
+    /**
+     * What the testimonials section shows until an admin changes it.
+     *
+     * @var array{is_visible: bool, tag: string, title: string, description: string}
+     */
+    public const array TESTIMONIALS_DEFAULTS = [
+        'is_visible' => true,
+        'tag' => 'Testimonials',
+        'title' => 'What Our Travelers Say',
+        'description' => 'Real stories from travelers who explored with us.',
+    ];
+
     protected static function booted(): void
     {
         static::saved(fn (Setting $setting) => Cache::forget(self::cacheKey($setting->key)));
@@ -85,6 +117,163 @@ class Setting extends Model
                 $defaults,
                 Arr::only((array) ($saved[$section] ?? []), array_keys($defaults)),
             ))
+            ->all();
+    }
+
+    /**
+     * Testimonials section heading and switch: saved values over the defaults.
+     *
+     * @return array{is_visible: bool, tag: string, title: string, description: string}
+     */
+    public static function testimonialsSection(): array
+    {
+        return array_replace(
+            self::TESTIMONIALS_DEFAULTS,
+            Arr::only((array) static::get(self::TESTIMONIALS, []), array_keys(self::TESTIMONIALS_DEFAULTS)),
+        );
+    }
+
+    /**
+     * Navbar menu and button: the saved navigation, or the config/navigation.php defaults.
+     *
+     * @return array{menu: array<int, array{label: string, url: string, new_tab: bool, is_visible: bool, children: array<int, array{label: string, url: string, new_tab: bool, is_visible: bool}>}>, button: array{label: string, url: string, is_visible: bool}}
+     */
+    public static function navigation(): array
+    {
+        $saved = (array) static::get(self::NAVIGATION, []);
+        $link = fn (mixed $item): array => [
+            'label' => (string) ($item['label'] ?? ''),
+            'url' => (string) ($item['url'] ?? ''),
+            'new_tab' => (bool) ($item['new_tab'] ?? false),
+            'is_visible' => (bool) ($item['is_visible'] ?? true),
+        ];
+
+        return [
+            'menu' => collect(array_key_exists('menu', $saved) ? (array) $saved['menu'] : config('navigation.menu'))
+                ->filter(fn (mixed $item): bool => is_array($item))
+                ->map(fn (array $item): array => [
+                    ...$link($item),
+                    'children' => collect((array) ($item['children'] ?? []))
+                        ->filter(fn (mixed $child): bool => is_array($child))
+                        ->map($link)
+                        ->values()
+                        ->all(),
+                ])
+                ->values()
+                ->all(),
+            'button' => array_replace(config('navigation.button'), Arr::only((array) ($saved['button'] ?? []), ['label', 'url', 'is_visible'])),
+        ];
+    }
+
+    /**
+     * What the website's navbar shows: only visible items, without the admin-only switches.
+     *
+     * @return array{menu: array<int, array{label: string, url: string, new_tab: bool, children: array<int, array{label: string, url: string, new_tab: bool}>}>, button: array{label: string, url: string}|null}
+     */
+    public static function visibleNavigation(): array
+    {
+        $navigation = self::navigation();
+        $visible = fn (array $items): array => collect($items)
+            ->where('is_visible', true)
+            ->map(fn (array $item): array => Arr::except($item, 'is_visible'))
+            ->values()
+            ->all();
+
+        return [
+            'menu' => collect($visible($navigation['menu']))
+                ->map(fn (array $item): array => [...$item, 'children' => $visible($item['children'])])
+                ->all(),
+            'button' => $navigation['button']['is_visible'] ? Arr::only($navigation['button'], ['label', 'url']) : null,
+        ];
+    }
+
+    /**
+     * Footer content: the saved footer over the config/footer.php defaults.
+     *
+     * @return array{about: array{description: string, show_socials: bool}, columns: array<int, array{title: string, is_visible: bool, links: array<int, array{label: string, url: string, new_tab: bool, is_visible: bool}>}>, contact: array{is_visible: bool, title: string, show_phone: bool, show_email: bool, show_address: bool}, newsletter: array{is_visible: bool, title: string, text: string}, copyright: string}
+     */
+    public static function footer(): array
+    {
+        $saved = (array) static::get(self::FOOTER, []);
+        $defaults = config('footer');
+        $section = fn (string $name): array => array_replace(
+            $defaults[$name],
+            Arr::only((array) ($saved[$name] ?? []), array_keys($defaults[$name])),
+        );
+
+        return [
+            'about' => $section('about'),
+            'columns' => collect(array_key_exists('columns', $saved) ? (array) $saved['columns'] : $defaults['columns'])
+                ->filter(fn (mixed $column): bool => is_array($column))
+                ->map(fn (array $column): array => [
+                    'title' => (string) ($column['title'] ?? ''),
+                    'is_visible' => (bool) ($column['is_visible'] ?? true),
+                    'links' => collect((array) ($column['links'] ?? []))
+                        ->filter(fn (mixed $link): bool => is_array($link))
+                        ->map(fn (array $link): array => [
+                            'label' => (string) ($link['label'] ?? ''),
+                            'url' => (string) ($link['url'] ?? ''),
+                            'new_tab' => (bool) ($link['new_tab'] ?? false),
+                            'is_visible' => (bool) ($link['is_visible'] ?? true),
+                        ])
+                        ->values()
+                        ->all(),
+                ])
+                ->values()
+                ->all(),
+            'contact' => $section('contact'),
+            'newsletter' => $section('newsletter'),
+            'copyright' => (string) ($saved['copyright'] ?? $defaults['copyright']),
+        ];
+    }
+
+    /**
+     * What the website's footer shows: visible columns and links only, hidden parts as null.
+     *
+     * @return array{description: string, show_socials: bool, columns: array<int, array{title: string, links: array<int, array{label: string, url: string, new_tab: bool}>}>, contact: array{title: string, show_phone: bool, show_email: bool, show_address: bool}|null, newsletter: array{title: string, text: string}|null, copyright: string}
+     */
+    public static function visibleFooter(): array
+    {
+        $footer = self::footer();
+
+        return [
+            'description' => $footer['about']['description'],
+            'show_socials' => $footer['about']['show_socials'],
+            'columns' => collect($footer['columns'])
+                ->where('is_visible', true)
+                ->map(fn (array $column): array => [
+                    'title' => $column['title'],
+                    'links' => collect($column['links'])
+                        ->where('is_visible', true)
+                        ->map(fn (array $link): array => Arr::except($link, 'is_visible'))
+                        ->values()
+                        ->all(),
+                ])
+                ->values()
+                ->all(),
+            'contact' => $footer['contact']['is_visible'] ? Arr::except($footer['contact'], 'is_visible') : null,
+            'newsletter' => $footer['newsletter']['is_visible'] ? Arr::except($footer['newsletter'], 'is_visible') : null,
+            'copyright' => $footer['copyright'],
+        ];
+    }
+
+    /**
+     * People travelers can call about visas; the main office phone until an admin adds some.
+     *
+     * @return array<int, array{name: string, phone: string}>
+     */
+    public static function visaContacts(): array
+    {
+        $saved = static::get(self::VISA_CONTACTS);
+
+        if (! is_array($saved)) {
+            return [['name' => 'Visa Desk', 'phone' => (string) self::contact()['phone']]];
+        }
+
+        return collect($saved)
+            ->filter(fn (mixed $contact): bool => is_array($contact) && filled($contact['phone'] ?? null))
+            ->map(fn (array $contact): array => ['name' => (string) ($contact['name'] ?? ''), 'phone' => (string) $contact['phone']])
+            ->values()
             ->all();
     }
 

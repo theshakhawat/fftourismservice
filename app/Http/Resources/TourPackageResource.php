@@ -23,7 +23,7 @@ class TourPackageResource extends JsonResource
             'id' => $this->id,
             'title' => $this->title,
             'slug' => $this->slug,
-            'tour_type' => $this->tour_type->value,
+            'tour_type' => $this->whenLoaded('tourType', fn () => $this->tourType?->name),
             'duration' => $this->duration_label,
             'price' => $this->price,
             'image' => $this->image ? Storage::disk('public')->url($this->image) : null,

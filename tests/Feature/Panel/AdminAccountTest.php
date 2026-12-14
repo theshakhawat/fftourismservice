@@ -20,7 +20,7 @@ class AdminAccountTest extends TestCase
         return User::factory()->admin()->create([
             'name' => 'FNF Admin',
             'email' => 'admin@example.com',
-            'phone' => '+880 1700-000001',
+            'phone' => '01700000001',
             ...$attributes,
         ]);
     }
@@ -34,7 +34,7 @@ class AdminAccountTest extends TestCase
                 ->component('Admin/Profile')
                 ->where('profile.name', 'FNF Admin')
                 ->where('profile.email', 'admin@example.com')
-                ->where('profile.phone', '+880 1700-000001')
+                ->where('profile.phone', '01700000001')
                 ->where('profile.role', 'Administrator')
             );
     }

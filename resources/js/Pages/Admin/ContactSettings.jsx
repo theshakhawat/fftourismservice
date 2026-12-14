@@ -5,6 +5,7 @@ import FormField from '@/Components/Form/FormField';
 import SubmitButton from '@/Components/Form/SubmitButton';
 import TextArea from '@/Components/Form/TextArea';
 import TextInput from '@/Components/Form/TextInput';
+import PhoneInput from '@/Components/Form/PhoneInput';
 import FormSection from '@/Components/Panel/FormSection';
 import PageTitle from '@/Components/Panel/PageTitle';
 import AdminLayout from '@/Layouts/AdminLayout';
@@ -86,13 +87,11 @@ export default function ContactSettings({ contact, socialIcons, maxSocials }) {
                 >
                     <div className="grid gap-5 sm:grid-cols-2">
                         <FormField label="Phone number" htmlFor="phone" required error={errors.phone}>
-                            <TextInput
+                            <PhoneInput
                                 id="phone"
-                                type="tel"
                                 icon={Phone}
                                 value={data.phone}
                                 onChange={(e) => setData('phone', e.target.value)}
-                                placeholder="+880 1XXX-XXXXXX"
                                 error={errors.phone}
                             />
                         </FormField>
@@ -102,13 +101,11 @@ export default function ContactSettings({ contact, socialIcons, maxSocials }) {
                             error={errors.whatsapp}
                             hint="Optional. Leave empty to hide the WhatsApp button."
                         >
-                            <TextInput
+                            <PhoneInput
                                 id="whatsapp"
-                                type="tel"
                                 icon={MessageCircle}
                                 value={data.whatsapp}
                                 onChange={(e) => setData('whatsapp', e.target.value)}
-                                placeholder="+880 1XXX-XXXXXX"
                                 error={errors.whatsapp}
                             />
                         </FormField>

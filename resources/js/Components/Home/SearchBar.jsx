@@ -3,7 +3,7 @@ import { CalendarDays, Map, MapPin, Search, User, Users } from 'lucide-react';
 import Container from '@/Components/Common/Container';
 import AutocompleteInput from '@/Components/Form/AutocompleteInput';
 import SelectMenu from '@/Components/Form/SelectMenu';
-import { tourTypeIcons } from '@/Data/tourTypes';
+import { tourTypeIcon } from '@/Data/tourTypes';
 import { cn, todayIso } from '@/Utils/format';
 
 function Field({ icon: Icon, label, htmlFor, error, children, className }) {
@@ -38,9 +38,9 @@ const travelerOptions = Array.from({ length: 10 }, (_, i) => ({
 
 export default function SearchBar({ filters = {}, destinations = [], tourTypes = [] }) {
     const tourTypeOptions = [
-        { value: '', label: 'Any Type', description: 'Show all packages' },
+        { value: '', label: 'Any Type', description: 'Show all packages', icon: 'compass' },
         ...tourTypes,
-    ].map((type) => ({ ...type, icon: tourTypeIcons[type.value] ?? tourTypeIcons[''] }));
+    ].map((type) => ({ ...type, icon: tourTypeIcon(type.icon) }));
 
     const destinationSuggestions = destinations.map((destination) => ({
         id: destination.id,

@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Frontend;
 
-use App\Enums\TourType;
+use App\Models\TourType;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -44,7 +44,7 @@ class PackageFilterRequest extends FormRequest
     {
         return [
             'destination' => ['nullable', 'string', 'max:100'],
-            'tour_type' => ['nullable', Rule::enum(TourType::class)],
+            'tour_type' => ['nullable', 'string', Rule::exists(TourType::class, 'slug')],
         ];
     }
 

@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Frontend;
 
 use App\Models\TourPackage;
+use App\Rules\BangladeshiPhone;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
@@ -44,7 +45,7 @@ class StoreBookingRequest extends FormRequest
             'infants' => ['required', 'integer', 'min:0', 'max:'.$this->tourPackage()->max_infants],
             'name' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:255'],
-            'phone' => ['required', 'string', 'regex:/^[0-9+\-\s()]{6,20}$/'],
+            'phone' => ['required', 'string', new BangladeshiPhone],
             'note' => ['nullable', 'string', 'max:1000'],
             // Honeypot: real visitors never see or fill this field.
             'website' => ['prohibited'],
@@ -86,7 +87,6 @@ class StoreBookingRequest extends FormRequest
             'children.max' => $this->limitMessage($this->tourPackage()->max_children, 'child', 'This tour is for adults only.'),
             'infants.max' => $this->limitMessage($this->tourPackage()->max_infants, 'infant', 'Infants cannot join this tour.'),
             'phone.required' => 'We need a phone number to confirm your booking.',
-            'phone.regex' => 'Please enter a valid phone number.',
         ];
     }
 }

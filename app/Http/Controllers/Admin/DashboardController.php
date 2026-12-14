@@ -198,7 +198,7 @@ class DashboardController extends Controller
     private function packages(): array
     {
         return TourPackage::query()
-            ->with('destination')
+            ->with(['destination', 'tourType'])
             ->ordered()
             ->take(5)
             ->get()
@@ -206,7 +206,7 @@ class DashboardController extends Controller
                 'id' => $package->id,
                 'title' => $package->title,
                 'destination' => $package->destination?->name,
-                'type' => $package->tour_type->label(),
+                'type' => $package->tourType?->name,
                 'duration' => $package->duration_label,
                 'price' => $package->price,
                 'is_featured' => $package->is_featured,

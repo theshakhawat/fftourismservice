@@ -22,7 +22,7 @@ class RegistrationTest extends TestCase
         return [
             'name' => 'Nusrat Jahan',
             'email' => 'Nusrat@Example.com',
-            'phone' => '+880 1812-000000',
+            'phone' => '01812000000',
             'password' => 'secret-pass-123',
             'password_confirmation' => 'secret-pass-123',
             'terms' => true,

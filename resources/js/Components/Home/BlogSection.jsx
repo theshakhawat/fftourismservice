@@ -14,7 +14,7 @@ export default function BlogSection({ posts = [] }) {
                     tag="Travel Blog"
                     title="Travel Tips & Stories"
                     description="Guides, ideas and inspiration for your next journey."
-                    action={{ label: 'View All Blogs', href: '/#blog' }}
+                    action={{ label: 'View All Blogs', href: '/blog' }}
                 />
                 <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     {posts.map((post) => (

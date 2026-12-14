@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\Admin;
 
-use App\Enums\TourType;
 use App\Models\TourPackage;
+use App\Models\TourType;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -57,7 +57,7 @@ class StoreTourPackageRequest extends FormRequest
         return [
             'title' => ['required', 'string', 'max:150'],
             'destination_id' => ['nullable', 'integer', Rule::exists('destinations', 'id')],
-            'tour_type' => ['required', Rule::enum(TourType::class)],
+            'tour_type_id' => ['required', 'integer', Rule::exists(TourType::class, 'id')],
             'duration_days' => ['required', 'integer', 'min:1', 'max:60'],
             'duration_nights' => ['required', 'integer', 'min:0', 'max:60'],
             'price' => ['required', 'integer', 'min:0', 'max:10000000'],
@@ -112,6 +112,7 @@ class StoreTourPackageRequest extends FormRequest
     {
         return [
             'destination_id' => 'destination',
+            'tour_type_id' => 'tour type',
             'duration_days' => 'days',
             'duration_nights' => 'nights',
             'price' => 'adult price',

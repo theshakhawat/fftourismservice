@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Enums\TourType;
 use Database\Factories\TourPackageFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -16,7 +15,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 #[Fillable([
-    'destination_id', 'title', 'slug', 'tour_type', 'duration_days', 'duration_nights',
+    'destination_id', 'tour_type_id', 'title', 'slug', 'duration_days', 'duration_nights',
     'price', 'child_price', 'max_children', 'max_infants', 'image', 'overview', 'highlights', 'itinerary', 'inclusions', 'included', 'excluded',
     'group_size', 'languages', 'map_embed_url', 'is_featured', 'sort_order',
 ])]
@@ -76,6 +75,14 @@ class TourPackage extends Model
     public function destination(): BelongsTo
     {
         return $this->belongsTo(Destination::class);
+    }
+
+    /**
+     * @return BelongsTo<TourType, $this>
+     */
+    public function tourType(): BelongsTo
+    {
+        return $this->belongsTo(TourType::class);
     }
 
     /**
@@ -145,7 +152,7 @@ class TourPackage extends Model
                         ->orWhereHas('destination', fn (Builder $query) => $query->where('name', 'like', "%{$term}%"));
                 });
             })
-            ->when($filters['tour_type'] ?? null, fn (Builder $query, string $type) => $query->where('tour_type', $type));
+            ->when($filters['tour_type'] ?? null, fn (Builder $query, string $type) => $query->whereRelation('tourType', 'slug', $type));
     }
 
     /**
@@ -156,7 +163,6 @@ class TourPackage extends Model
     protected function casts(): array
     {
         return [
-            'tour_type' => TourType::class,
             'highlights' => 'array',
             'itinerary' => 'array',
             'inclusions' => 'array',

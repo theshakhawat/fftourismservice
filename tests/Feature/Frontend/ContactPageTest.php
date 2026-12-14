@@ -20,7 +20,7 @@ class ContactPageTest extends TestCase
         return [
             'name' => 'Rahim Uddin',
             'email' => 'Rahim@Example.com',
-            'phone' => '+880 1712-345679',
+            'phone' => '01712345679',
             'subject' => ContactSubject::TourPackage->value,
             'message' => 'I want a 3 day family trip to Sajek Valley in January.',
             ...$overrides,
@@ -61,6 +61,16 @@ class ContactPageTest extends TestCase
             ->assertSessionHasNoErrors();
 
         $this->assertNull(ContactMessage::sole()->phone);
+    }
+
+    public function test_phone_must_be_a_valid_bangladeshi_mobile_number(): void
+    {
+        foreach (['01112345678', '017123456789', '0171234567', '+8801712345678'] as $phone) {
+            $this->post(route('contact.store'), $this->validPayload(['phone' => $phone]))
+                ->assertSessionHasErrors('phone');
+        }
+
+        $this->assertDatabaseCount('contact_messages', 0);
     }
 
     public function test_required_fields_are_validated(): void

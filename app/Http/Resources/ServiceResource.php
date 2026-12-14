@@ -24,6 +24,7 @@ class ServiceResource extends JsonResource
             'slug' => $this->slug,
             'icon' => $this->icon,
             'description' => $this->description,
+            'link' => $this->link,
         ];
     }
 }

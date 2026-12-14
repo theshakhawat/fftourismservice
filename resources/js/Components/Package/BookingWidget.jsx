@@ -6,6 +6,7 @@ import FormField from '@/Components/Form/FormField';
 import SubmitButton from '@/Components/Form/SubmitButton';
 import TextArea from '@/Components/Form/TextArea';
 import TextInput from '@/Components/Form/TextInput';
+import PhoneInput from '@/Components/Form/PhoneInput';
 import { fieldBase, fieldState } from '@/Components/Form/styles';
 import Modal from '@/Components/Panel/Modal';
 import { cn, formatPrice } from '@/Utils/format';
@@ -270,14 +271,11 @@ function BookTab({ tourPackage }) {
                         </FormField>
                         <div className="grid gap-4 sm:grid-cols-2">
                             <FormField label="Phone" htmlFor="booking-phone" required error={errors.phone}>
-                                <TextInput
+                                <PhoneInput
                                     id="booking-phone"
-                                    type="tel"
                                     icon={Phone}
-                                    autoComplete="tel"
                                     value={data.phone}
                                     onChange={(e) => change('phone', e.target.value)}
-                                    placeholder="+880 1XXX-XXXXXX"
                                     error={errors.phone}
                                 />
                             </FormField>
@@ -362,12 +360,9 @@ function InquiryTab({ tourPackage }) {
                         />
                     </FormField>
                     <FormField label="Phone" htmlFor="inquiry-phone" error={errors.phone} hint="Optional">
-                        <TextInput
+                        <PhoneInput
                             id="inquiry-phone"
                             name="phone"
-                            type="tel"
-                            autoComplete="tel"
-                            placeholder="+880 1XXX-XXXXXX"
                             error={errors.phone}
                         />
                     </FormField>

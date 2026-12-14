@@ -2,9 +2,9 @@
 
 namespace Database\Factories;
 
-use App\Enums\TourType;
 use App\Models\Destination;
 use App\Models\TourPackage;
+use App\Models\TourType;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
@@ -28,7 +28,7 @@ class TourPackageFactory extends Factory
             'destination_id' => Destination::factory(),
             'title' => Str::title($title),
             'slug' => Str::slug($title),
-            'tour_type' => fake()->randomElement(TourType::cases()),
+            'tour_type_id' => TourType::factory(),
             'duration_days' => $days,
             'duration_nights' => $days - 1,
             'price' => $price,

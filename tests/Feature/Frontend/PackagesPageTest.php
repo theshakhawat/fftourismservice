@@ -2,9 +2,9 @@
 
 namespace Tests\Feature\Frontend;
 
-use App\Enums\TourType;
 use App\Models\Destination;
 use App\Models\TourPackage;
+use App\Models\TourType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -56,9 +56,9 @@ class PackagesPageTest extends TestCase
     public function test_packages_can_be_searched_and_filtered_by_tour_type(): void
     {
         $sylhet = Destination::factory()->create(['name' => 'Sylhet']);
-        $natureTour = TourPackage::factory()->for($sylhet)->create(['title' => 'Tea Garden Walk', 'tour_type' => TourType::Nature]);
-        TourPackage::factory()->for($sylhet)->create(['title' => 'Sylhet City Beach Day', 'tour_type' => TourType::Beach]);
-        TourPackage::factory()->create(['title' => 'Nepal Explorer', 'tour_type' => TourType::Nature]);
+        $natureTour = TourPackage::factory()->for($sylhet)->create(['title' => 'Tea Garden Walk', 'tour_type_id' => $this->tourType('nature')->id]);
+        TourPackage::factory()->for($sylhet)->create(['title' => 'Sylhet City Beach Day', 'tour_type_id' => $this->tourType('beach')->id]);
+        TourPackage::factory()->create(['title' => 'Nepal Explorer', 'tour_type_id' => $this->tourType('nature')->id]);
 
         $this->get(route('packages.index', ['destination' => ' sylhet ', 'tour_type' => 'nature']))
             ->assertInertia(fn (Assert $page) => $page
@@ -70,7 +70,7 @@ class PackagesPageTest extends TestCase
 
     public function test_pagination_links_keep_the_filters(): void
     {
-        TourPackage::factory()->count(10)->create(['tour_type' => TourType::Hill]);
+        TourPackage::factory()->count(10)->create(['tour_type_id' => $this->tourType('hill')->id]);
 
         $this->get(route('packages.index', ['tour_type' => 'hill']))
             ->assertInertia(fn (Assert $page) => $page

@@ -10,7 +10,7 @@ import TourPackages from '@/Components/Home/TourPackages';
 import TravelServices from '@/Components/Home/TravelServices';
 import FrontendLayout from '@/Layouts/FrontendLayout';
 
-export default function Home({ destinations, packages, services, testimonials, posts, filters, tourTypes }) {
+export default function Home({ destinations, packages, services, testimonials, testimonialSection, posts, filters, tourTypes }) {
     const filtered = Boolean(filters.destination || filters.tour_type);
 
     return (
@@ -28,7 +28,7 @@ export default function Home({ destinations, packages, services, testimonials, p
             <PopularDestinations destinations={destinations} />
             <TourPackages packages={packages} filtered={filtered} />
             <TravelServices services={services} />
-            <TestimonialsSection testimonials={testimonials} />
+            <TestimonialsSection testimonials={testimonials} section={testimonialSection} />
             <BlogSection posts={posts} />
             <CallToAction />
         </>

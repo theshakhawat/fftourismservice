@@ -6,6 +6,7 @@ import FormField from '@/Components/Form/FormField';
 import SelectMenu from '@/Components/Form/SelectMenu';
 import TextArea from '@/Components/Form/TextArea';
 import TextInput from '@/Components/Form/TextInput';
+import PhoneInput from '@/Components/Form/PhoneInput';
 import { fieldBase, fieldState, labelBase } from '@/Components/Form/styles';
 import { cn } from '@/Utils/format';
 
@@ -71,13 +72,10 @@ export default function ContactForm({ subjects = [] }) {
                             </FormField>
 
                             <FormField label="Phone Number" htmlFor="contact-phone" error={errors.phone} hint="Optional">
-                                <TextInput
+                                <PhoneInput
                                     id="contact-phone"
-                                    type="tel"
                                     name="phone"
                                     icon={Phone}
-                                    autoComplete="tel"
-                                    placeholder="+880 1XXX-XXXXXX"
                                     error={errors.phone}
                                 />
                             </FormField>

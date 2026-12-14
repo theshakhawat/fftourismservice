@@ -59,7 +59,7 @@ class PackageDetailsPageTest extends TestCase
             'infants' => 1,
             'name' => ' Tanvir Ahmed ',
             'email' => 'Tanvir@Example.com',
-            'phone' => '+880 1911-000111',
+            'phone' => '01911000111',
             'note' => 'Hill-view room please.',
             ...$overrides,
         ];

@@ -20,7 +20,7 @@ class TestimonialSeeder extends Seeder
                 'name' => 'Nusrat Jahan',
                 'location' => 'Dhaka, Bangladesh',
                 'avatar' => 'testimonials/nusrat-jahan.jpg',
-                'message' => 'An amazing experience! The whole trip was well-organized, safe and very enjoyable. Highly recommend FNF Tourism Service!',
+                'message' => 'An amazing experience! The whole trip was well-organized, safe and very enjoyable. Highly recommend FNF Tourism!',
             ],
             [
                 'name' => 'Tanvir Ahmed',

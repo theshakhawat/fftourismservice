@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Enums\TourType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreTourPackageRequest;
 use App\Http\Requests\Admin\UpdateTourPackageRequest;
 use App\Models\Destination;
 use App\Models\TourPackage;
+use App\Models\TourType;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,7 +25,7 @@ class TourPackageController extends Controller
         $search = trim((string) $request->query('search', ''));
 
         $packages = TourPackage::query()
-            ->with('destination')
+            ->with(['destination', 'tourType'])
             ->withCount('bookings')
             ->when($search !== '', function (Builder $query) use ($search) {
                 $query->where(function (Builder $query) use ($search) {
@@ -41,7 +41,7 @@ class TourPackageController extends Controller
                 'title' => $package->title,
                 'slug' => $package->slug,
                 'destination' => $package->destination?->name,
-                'tour_type' => $package->tour_type->label(),
+                'tour_type' => $package->tourType?->name,
                 'duration' => $package->duration_label,
                 'price' => $package->price,
                 'image' => $package->imageUrl(),
@@ -94,7 +94,7 @@ class TourPackageController extends Controller
                 'slug' => $tourPackage->slug,
                 'title' => $tourPackage->title,
                 'destination_id' => $tourPackage->destination_id,
-                'tour_type' => $tourPackage->tour_type->value,
+                'tour_type_id' => $tourPackage->tour_type_id,
                 'duration_days' => $tourPackage->duration_days,
                 'duration_nights' => $tourPackage->duration_nights,
                 'price' => $tourPackage->price,
@@ -165,7 +165,11 @@ class TourPackageController extends Controller
                 ->get(['id', 'name'])
                 ->map(fn (Destination $destination) => ['value' => $destination->id, 'label' => $destination->name])
                 ->all(),
-            'tourTypes' => TourType::options(),
+            'tourTypes' => TourType::query()
+                ->ordered()
+                ->get(['id', 'name'])
+                ->map(fn (TourType $type) => ['value' => $type->id, 'label' => $type->name])
+                ->all(),
         ];
     }
 }

@@ -23,7 +23,7 @@ class PanelAccessTest extends TestCase
 
     public function test_traveler_sees_the_user_dashboard(): void
     {
-        $user = User::factory()->create(['phone' => '+880 1712-000000']);
+        $user = User::factory()->create(['phone' => '01712000000']);
 
         $this->actingAs($user)
             ->get(route('user.dashboard'))
@@ -31,7 +31,7 @@ class PanelAccessTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->component('User/Dashboard')
                 ->where('account.email', $user->email)
-                ->where('account.phone', '+880 1712-000000')
+                ->where('account.phone', '01712000000')
                 ->has('recommendedPackages')
             );
     }

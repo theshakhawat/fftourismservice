@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Frontend;
 
+use App\Rules\BangladeshiPhone;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -37,7 +38,7 @@ class StorePackageInquiryRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:255'],
-            'phone' => ['nullable', 'string', 'regex:/^[0-9+\-\s()]{6,20}$/'],
+            'phone' => ['nullable', 'string', new BangladeshiPhone],
             'message' => ['required', 'string', 'min:10', 'max:2000'],
             'website' => ['prohibited'],
         ];
@@ -51,7 +52,6 @@ class StorePackageInquiryRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'phone.regex' => 'Please enter a valid phone number.',
             'message.min' => 'Please write at least a few words so we can help you.',
         ];
     }

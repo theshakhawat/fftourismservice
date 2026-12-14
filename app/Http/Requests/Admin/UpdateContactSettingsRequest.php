@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Rules\BangladeshiPhone;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -77,8 +78,8 @@ class UpdateContactSettingsRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'phone' => ['required', 'string', 'regex:/^[0-9+\-\s()]{6,20}$/'],
-            'whatsapp' => ['nullable', 'string', 'regex:/^[0-9+\-\s()]{6,20}$/'],
+            'phone' => ['required', 'string', new BangladeshiPhone],
+            'whatsapp' => ['nullable', 'string', new BangladeshiPhone],
             'email' => ['required', 'email', 'max:255'],
             'address' => ['required', 'array', 'min:1', 'max:3'],
             'address.*' => ['string', 'max:120'],
@@ -103,8 +104,6 @@ class UpdateContactSettingsRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'phone.regex' => 'Please enter a valid phone number.',
-            'whatsapp.regex' => 'Please enter a valid WhatsApp number.',
             'address.required' => 'Please enter the office address.',
             'office_hours.*.days.required' => 'Enter the days, e.g. "Saturday - Thursday".',
             'office_hours.*.hours.required' => 'Enter the hours, e.g. "9:00 AM - 8:00 PM" or "Closed".',

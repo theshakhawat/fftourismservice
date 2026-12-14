@@ -43,6 +43,8 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'site' => fn () => [...config('site'), ...Setting::contact(), 'socials' => Setting::visibleSocials()],
+            'navigation' => fn () => Setting::visibleNavigation(),
+            'footer' => fn () => Setting::visibleFooter(),
             'auth' => [
                 'user' => fn () => $this->authenticatedUser($request),
             ],

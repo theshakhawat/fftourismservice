@@ -23,13 +23,13 @@ class UserSeeder extends Seeder
         [
             'name' => 'FNF Admin',
             'email' => 'admin@fnftourism.test',
-            'phone' => '+880 1700-000001',
+            'phone' => '01700000001',
             'role' => UserRole::Admin,
         ],
         [
             'name' => 'Demo Traveler',
             'email' => 'user@fnftourism.test',
-            'phone' => '+880 1700-000002',
+            'phone' => '01700000002',
             'role' => UserRole::User,
         ],
     ];

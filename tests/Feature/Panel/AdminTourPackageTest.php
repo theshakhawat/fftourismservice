@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Panel;
 
-use App\Enums\TourType;
 use App\Models\Booking;
 use App\Models\Destination;
 use App\Models\TourPackage;
@@ -36,7 +35,7 @@ class AdminTourPackageTest extends TestCase
         return [
             'title' => ' Srimangal and Sylhet Tour ',
             'destination_id' => Destination::factory()->create(['name' => 'Sylhet'])->id,
-            'tour_type' => TourType::Nature->value,
+            'tour_type_id' => $this->tourType('nature')->id,
             'duration_days' => '4',
             'duration_nights' => '3',
             'price' => '14500',
@@ -95,6 +94,7 @@ class AdminTourPackageTest extends TestCase
     public function test_form_lists_destinations_and_tour_types(): void
     {
         Destination::factory()->create(['name' => 'Sylhet']);
+        $beach = $this->tourType('beach');
 
         $this->actingAs($this->admin)
             ->get(route('admin.packages.create'))
@@ -103,7 +103,7 @@ class AdminTourPackageTest extends TestCase
                 ->component('Admin/TourPackageForm')
                 ->where('tourPackage', null)
                 ->where('destinations.0.label', 'Sylhet')
-                ->has('tourTypes', count(TourType::cases()))
+                ->where('tourTypes', [['value' => $beach->id, 'label' => 'Beach Tour']])
             );
     }
 
@@ -119,7 +119,7 @@ class AdminTourPackageTest extends TestCase
 
         $this->assertSame('Srimangal and Sylhet Tour', $package->title);
         $this->assertSame('srimangal-and-sylhet-tour', $package->slug);
-        $this->assertSame(TourType::Nature, $package->tour_type);
+        $this->assertSame('nature', $package->tourType->slug);
         $this->assertSame(14500, $package->price);
         $this->assertSame(10000, $package->child_price);
         $this->assertSame(4, $package->max_children);
@@ -141,7 +141,7 @@ class AdminTourPackageTest extends TestCase
         $this->actingAs($this->admin)
             ->post(route('admin.packages.store'), [
                 'title' => 'Quick Trip',
-                'tour_type' => TourType::Beach->value,
+                'tour_type_id' => $this->tourType('beach')->id,
                 'duration_days' => 1,
                 'duration_nights' => 0,
                 'price' => 2000,
@@ -164,7 +164,7 @@ class AdminTourPackageTest extends TestCase
         $this->actingAs($this->admin)
             ->post(route('admin.packages.store'), $this->payload([
                 'title' => '',
-                'tour_type' => 'space',
+                'tour_type_id' => 999999,
                 'duration_days' => 0,
                 'price' => -5,
                 'child_price' => '',
@@ -176,7 +176,7 @@ class AdminTourPackageTest extends TestCase
                 'map_embed_url' => 'https://evil.example.com',
             ]))
             ->assertSessionHasErrors([
-                'title', 'tour_type', 'duration_days', 'price', 'child_price', 'max_children', 'max_infants', 'image',
+                'title', 'tour_type_id', 'duration_days', 'price', 'child_price', 'max_children', 'max_infants', 'image',
                 'inclusions.0', 'itinerary.0.title', 'map_embed_url',
             ]);
 

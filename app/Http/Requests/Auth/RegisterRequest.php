@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Auth;
 
 use App\Models\User;
+use App\Rules\BangladeshiPhone;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -40,7 +41,7 @@ class RegisterRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:100'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique(User::class)],
-            'phone' => ['nullable', 'string', 'regex:/^[0-9+\-\s()]{6,20}$/'],
+            'phone' => ['nullable', 'string', new BangladeshiPhone],
             'password' => ['required', 'confirmed', Password::defaults()],
             'terms' => ['accepted'],
         ];
@@ -55,7 +56,6 @@ class RegisterRequest extends FormRequest
     {
         return [
             'email.unique' => 'An account with this email already exists. Try logging in instead.',
-            'phone.regex' => 'Please enter a valid phone number.',
             'terms.accepted' => 'Please accept the terms & conditions to continue.',
         ];
     }

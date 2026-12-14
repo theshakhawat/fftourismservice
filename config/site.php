@@ -12,7 +12,7 @@ return [
     |
     */
 
-    'name' => env('SITE_NAME', 'FNF Tourism Service'),
+    'name' => env('SITE_NAME', 'FNF Tourism'),
 
     'tagline' => env('SITE_TAGLINE', 'Tour & Travel Agency'),
 
@@ -20,7 +20,7 @@ return [
 
     'description' => 'Your trusted travel partner for hassle-free and memorable journeys across Bangladesh and around the world.',
 
-    'phone' => env('SITE_PHONE', '+880 1712-345679'),
+    'phone' => env('SITE_PHONE', '01712345679'),
 
     'email' => env('SITE_EMAIL', 'info@fnftourismservice.com'),
 
@@ -29,7 +29,7 @@ return [
         'Dhaka - 1205, Bangladesh',
     ],
 
-    'whatsapp' => env('SITE_WHATSAPP', '+880 1712-345679'),
+    'whatsapp' => env('SITE_WHATSAPP', '01712345679'),
 
     'office_hours' => [
         ['days' => 'Saturday - Thursday', 'hours' => '9:00 AM - 8:00 PM'],

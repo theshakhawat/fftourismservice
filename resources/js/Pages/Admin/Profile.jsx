@@ -4,6 +4,7 @@ import { CalendarDays, Mail, Phone, Save, ShieldCheck, User } from 'lucide-react
 import FormField from '@/Components/Form/FormField';
 import SubmitButton from '@/Components/Form/SubmitButton';
 import TextInput from '@/Components/Form/TextInput';
+import PhoneInput from '@/Components/Form/PhoneInput';
 import FormSection from '@/Components/Panel/FormSection';
 import PageTitle from '@/Components/Panel/PageTitle';
 import AdminLayout from '@/Layouts/AdminLayout';
@@ -120,14 +121,11 @@ export default function Profile({ profile }) {
                         </FormField>
 
                         <FormField label="Phone number" htmlFor="phone" error={errors.phone} hint="Optional">
-                            <TextInput
+                            <PhoneInput
                                 id="phone"
-                                type="tel"
                                 icon={Phone}
                                 value={data.phone}
                                 onChange={(e) => setData('phone', e.target.value)}
-                                autoComplete="tel"
-                                placeholder="+880 1XXX-XXXXXX"
                                 error={errors.phone}
                             />
                         </FormField>

@@ -6,6 +6,7 @@ import Container from '@/Components/Common/Container';
 import PageHeader from '@/Components/Common/PageHeader';
 import Pagination from '@/Components/Panel/Pagination';
 import FrontendLayout from '@/Layouts/FrontendLayout';
+import { tourTypeIcon } from '@/Data/tourTypes';
 import { cn } from '@/Utils/format';
 
 /** Query string for a search, leaving out empty filters. */
@@ -28,7 +29,7 @@ export default function Packages({ packages, filters, tourTypes }) {
 
     const chip = (active) =>
         cn(
-            'rounded-full px-4 py-2 text-sm font-semibold transition-colors',
+            'inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition-colors',
             active ? 'bg-brand-600 text-white shadow-sm' : 'bg-white text-gray-600 ring-1 ring-gray-200 hover:bg-brand-50 hover:text-brand-700',
         );
 
@@ -72,17 +73,21 @@ export default function Packages({ packages, filters, tourTypes }) {
                             <button type="button" onClick={() => visit({ tour_type: '' })} className={chip(!filters.tour_type)}>
                                 All tours
                             </button>
-                            {tourTypes.map((type) => (
-                                <button
-                                    key={type.value}
-                                    type="button"
-                                    onClick={() => visit({ tour_type: type.value })}
-                                    className={chip(filters.tour_type === type.value)}
-                                    aria-pressed={filters.tour_type === type.value}
-                                >
-                                    {type.label}
-                                </button>
-                            ))}
+                            {tourTypes.map((type) => {
+                                const Icon = tourTypeIcon(type.icon);
+
+                                return (
+                                    <button
+                                        key={type.value}
+                                        type="button"
+                                        onClick={() => visit({ tour_type: type.value })}
+                                        className={chip(filters.tour_type === type.value)}
+                                        aria-pressed={filters.tour_type === type.value}
+                                    >
+                                        <Icon className="size-4" /> {type.label}
+                                    </button>
+                                );
+                            })}
                             {filtered && (
                                 <Link
                                     href="/packages"
