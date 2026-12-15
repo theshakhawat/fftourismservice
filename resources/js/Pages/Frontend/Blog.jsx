@@ -80,7 +80,7 @@ export default function Blog({ posts, featured, categories, tags, filters }) {
     return (
         <>
             <Head title="Travel Blog">
-                <meta name="description" content="Travel tips, destination guides and stories to inspire your next trip." />
+                <meta head-key="description" name="description" content="Travel tips, destination guides and stories to inspire your next trip." />
             </Head>
 
             <PageHeader

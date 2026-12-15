@@ -7,7 +7,7 @@ export default function Logo({ variant = 'dark', className }) {
 
     return (
         <Link href="/" className={cn('inline-flex items-center gap-2.5', className)} aria-label={site.name}>
-            <img src={`/${site.logo}`} alt="" width="44" height="44" className="size-10 shrink-0 sm:size-11" />
+            <img src={site.logo} alt="" width="44" height="44" className="size-10 shrink-0 sm:size-11" />
             <span className="leading-none">
                 <span
                     className={cn(

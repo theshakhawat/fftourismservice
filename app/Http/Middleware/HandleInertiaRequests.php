@@ -8,6 +8,7 @@ use App\Models\ContactMessage;
 use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\DatabaseNotification;
+use Illuminate\Support\Arr;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -42,7 +43,12 @@ class HandleInertiaRequests extends Middleware
     {
         return [
             ...parent::share($request),
-            'site' => fn () => [...config('site'), ...Setting::contact(), 'socials' => Setting::visibleSocials()],
+            'site' => fn () => [
+                ...config('site'),
+                ...Setting::contact(),
+                ...Arr::only(Setting::branding(), ['name', 'tagline', 'logo', 'meta_title', 'meta_description', 'custom_css']),
+                'socials' => Setting::visibleSocials(),
+            ],
             'navigation' => fn () => Setting::visibleNavigation(),
             'footer' => fn () => Setting::visibleFooter(),
             'auth' => [

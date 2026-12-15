@@ -2,8 +2,11 @@
 
 namespace App\Http\Requests\Frontend;
 
+use App\Enums\SubscriberStatus;
+use App\Models\NewsletterSubscriber;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreNewsletterSubscriptionRequest extends FormRequest
 {
@@ -33,7 +36,8 @@ class StoreNewsletterSubscriptionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email' => ['required', 'email', 'max:255', 'unique:newsletter_subscribers,email'],
+            // Someone who unsubscribed may sign up again; only active subscribers are "already subscribed".
+            'email' => ['required', 'email', 'max:255', Rule::unique(NewsletterSubscriber::class)->where('status', SubscriberStatus::Subscribed->value)],
         ];
     }
 

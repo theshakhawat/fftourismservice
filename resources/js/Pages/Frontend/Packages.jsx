@@ -36,7 +36,7 @@ export default function Packages({ packages, filters, tourTypes }) {
     return (
         <>
             <Head title="Tour Packages">
-                <meta name="description" content="Browse all our tour packages across Bangladesh and abroad, with prices, itineraries and online booking." />
+                <meta head-key="description" name="description" content="Browse all our tour packages across Bangladesh and abroad, with prices, itineraries and online booking." />
             </Head>
 
             <PageHeader

@@ -14,7 +14,7 @@ class NewsletterSubscriptionController extends Controller
      */
     public function store(StoreNewsletterSubscriptionRequest $request): RedirectResponse
     {
-        NewsletterSubscriber::create($request->validated());
+        NewsletterSubscriber::subscribe($request->validated('email'));
 
         return back();
     }

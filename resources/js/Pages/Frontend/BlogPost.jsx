@@ -80,7 +80,7 @@ export default function BlogPost({
     return (
         <>
             <Head title={post.title}>
-                <meta name="description" content={description} />
+                <meta head-key="description" name="description" content={description} />
                 <meta property="og:type" content="article" />
                 <meta property="og:title" content={post.title} />
                 <meta property="og:description" content={description} />

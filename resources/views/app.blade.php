@@ -5,11 +5,29 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#16904a">
 
-        <link rel="icon" href="/favicon.ico" sizes="48x48">
-        <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32">
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+        @if ($branding['favicon'])
+            <link rel="icon" href="{{ $branding['favicon'] }}">
+            <link rel="apple-touch-icon" href="{{ $branding['favicon'] }}">
+        @else
+            <link rel="icon" href="/favicon.ico" sizes="48x48">
+            <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32">
+            <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+        @endif
 
-        <title inertia>{{ config('site.name', config('app.name', 'Laravel')) }}</title>
+        <title inertia>{{ $branding['meta_title'] ?: $branding['name'] }}</title>
+
+        @if ($branding['meta_description'])
+            <meta name="description" content="{{ $branding['meta_description'] }}" data-inertia="description">
+        @endif
+        @if ($branding['meta_keywords'])
+            <meta name="keywords" content="{{ $branding['meta_keywords'] }}">
+        @endif
+        <meta property="og:site_name" content="{{ $branding['name'] }}">
+        <meta property="og:title" content="{{ $branding['meta_title'] ?: $branding['name'] }}">
+        @if ($branding['meta_description'])
+            <meta property="og:description" content="{{ $branding['meta_description'] }}">
+        @endif
+        <meta property="og:image" content="{{ $branding['logo'] }}">
 
         @fonts
         @viteReactRefresh
