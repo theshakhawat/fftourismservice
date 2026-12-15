@@ -44,6 +44,7 @@ class RegisterRequest extends FormRequest
             'phone' => ['nullable', 'string', new BangladeshiPhone],
             'password' => ['required', 'confirmed', Password::defaults()],
             'terms' => ['accepted'],
+            'newsletter' => ['boolean'],
         ];
     }
 

@@ -11,7 +11,10 @@ use App\Http\Controllers\Admin\ContactSettingsController as AdminContactSettings
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\DestinationController as AdminDestinationController;
 use App\Http\Controllers\Admin\FooterSettingsController as AdminFooterSettingsController;
+use App\Http\Controllers\Admin\GeneralSettingsController as AdminGeneralSettingsController;
+use App\Http\Controllers\Admin\MailSettingsController as AdminMailSettingsController;
 use App\Http\Controllers\Admin\NavigationSettingsController as AdminNavigationSettingsController;
+use App\Http\Controllers\Admin\NewsletterSubscriberController as AdminNewsletterSubscriberController;
 use App\Http\Controllers\Admin\NotificationController as AdminNotificationController;
 use App\Http\Controllers\Admin\PasswordController as AdminPasswordController;
 use App\Http\Controllers\Admin\ProfileAvatarController as AdminProfileAvatarController;
@@ -20,6 +23,7 @@ use App\Http\Controllers\Admin\ServiceController as AdminServiceController;
 use App\Http\Controllers\Admin\TestimonialController as AdminTestimonialController;
 use App\Http\Controllers\Admin\TourPackageController as AdminTourPackageController;
 use App\Http\Controllers\Admin\TourTypeController as AdminTourTypeController;
+use App\Http\Controllers\Admin\TravelerController as AdminTravelerController;
 use App\Http\Controllers\Admin\VisaController as AdminVisaController;
 use App\Http\Controllers\Frontend\AboutController;
 use App\Http\Controllers\Frontend\BlogCommentController;
@@ -35,6 +39,7 @@ use App\Http\Controllers\Frontend\TourPackageController;
 use App\Http\Controllers\Frontend\VisaApplicationController;
 use App\Http\Controllers\Frontend\VisaController;
 use App\Http\Controllers\User\DashboardController as UserDashboardController;
+use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -92,6 +97,10 @@ Route::middleware(['auth', 'role:user'])
 /*
 | Admin panel
 */
+
+// {traveler} only matches traveler accounts, so admin accounts can never be edited or deleted there.
+Route::bind('traveler', fn (string $value): User => User::query()->travelers()->findOrFail($value));
+
 Route::middleware(['auth', 'role:admin'])
     ->prefix('admin')
     ->name('admin.')
@@ -127,6 +136,10 @@ Route::middleware(['auth', 'role:admin'])
         Route::patch('/testimonials/{testimonial}/move', [AdminTestimonialController::class, 'move'])->name('testimonials.move');
         Route::patch('/testimonials/{testimonial}/visibility', [AdminTestimonialController::class, 'visibility'])->name('testimonials.visibility');
         Route::resource('testimonials', AdminTestimonialController::class)->only(['index', 'store', 'update', 'destroy']);
+        Route::get('subscribers/export', [AdminNewsletterSubscriberController::class, 'export'])->name('subscribers.export');
+        Route::patch('subscribers/{subscriber}/status', [AdminNewsletterSubscriberController::class, 'status'])->name('subscribers.status');
+        Route::resource('subscribers', AdminNewsletterSubscriberController::class)->only(['index', 'store', 'destroy']);
+        Route::resource('travelers', AdminTravelerController::class)->only(['index', 'show', 'store', 'update', 'destroy']);
         Route::resource('bookings', AdminBookingController::class)
             ->only(['index', 'show', 'update', 'destroy']);
         Route::resource('contacts', AdminContactMessageController::class)
@@ -141,6 +154,12 @@ Route::middleware(['auth', 'role:admin'])
         Route::get('/settings/footer', [AdminFooterSettingsController::class, 'edit'])->name('settings.footer.edit');
         Route::put('/settings/footer', [AdminFooterSettingsController::class, 'update'])->name('settings.footer.update');
         Route::delete('/settings/footer', [AdminFooterSettingsController::class, 'destroy'])->name('settings.footer.destroy');
+        Route::get('/settings/general', [AdminGeneralSettingsController::class, 'edit'])->name('settings.general.edit');
+        Route::put('/settings/general', [AdminGeneralSettingsController::class, 'update'])->name('settings.general.update');
+        Route::get('/settings/mail', [AdminMailSettingsController::class, 'edit'])->name('settings.mail.edit');
+        Route::put('/settings/mail', [AdminMailSettingsController::class, 'update'])->name('settings.mail.update');
+        Route::delete('/settings/mail', [AdminMailSettingsController::class, 'destroy'])->name('settings.mail.destroy');
+        Route::post('/settings/mail/test', [AdminMailSettingsController::class, 'test'])->middleware('throttle:5,1')->name('settings.mail.test');
         Route::get('/settings/about', [AdminAboutSettingsController::class, 'edit'])->name('settings.about.edit');
         Route::put('/settings/about', [AdminAboutSettingsController::class, 'update'])->name('settings.about.update');
 

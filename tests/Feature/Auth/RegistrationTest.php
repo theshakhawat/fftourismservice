@@ -2,10 +2,13 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Enums\SubscriberStatus;
 use App\Enums\UserRole;
+use App\Models\NewsletterSubscriber;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -28,6 +31,25 @@ class RegistrationTest extends TestCase
             'terms' => true,
             ...$overrides,
         ];
+    }
+
+    public function test_ticking_the_newsletter_box_adds_the_email_to_the_newsletter(): void
+    {
+        $this->post(route('register.store'), $this->validPayload(['newsletter' => true]))
+            ->assertRedirect(route('user.dashboard'));
+
+        $subscriber = NewsletterSubscriber::sole();
+        $this->assertSame('nusrat@example.com', $subscriber->email);
+        $this->assertSame(SubscriberStatus::Subscribed, $subscriber->status);
+        $this->assertTrue(Str::isUuid($subscriber->uuid));
+    }
+
+    public function test_without_the_newsletter_box_no_subscription_is_made(): void
+    {
+        $this->post(route('register.store'), $this->validPayload())
+            ->assertRedirect(route('user.dashboard'));
+
+        $this->assertDatabaseCount('newsletter_subscribers', 0);
     }
 
     public function test_registration_page_renders(): void

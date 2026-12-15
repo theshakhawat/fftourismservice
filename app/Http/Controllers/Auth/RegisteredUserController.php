@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\RegisterRequest;
+use App\Models\NewsletterSubscriber;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
@@ -22,11 +23,15 @@ class RegisteredUserController extends Controller
     }
 
     /**
-     * Create a traveler account and sign the new user straight into their panel.
+     * Create a traveler account (and newsletter subscription when ticked) and sign the new user straight into their panel.
      */
     public function store(RegisterRequest $request): RedirectResponse
     {
         $user = User::create($request->safe()->only(['name', 'email', 'phone', 'password']));
+
+        if ($request->boolean('newsletter')) {
+            NewsletterSubscriber::subscribe($user->email);
+        }
 
         event(new Registered($user));
 

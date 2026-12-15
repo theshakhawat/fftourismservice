@@ -172,7 +172,7 @@ export default function About({ about }) {
 
     return (
         <>
-            <Head title="About Us">{hero.subtitle && <meta name="description" content={hero.subtitle} />}</Head>
+            <Head title="About Us">{hero.subtitle && <meta head-key="description" name="description" content={hero.subtitle} />}</Head>
 
             <PageHeader
                 title={hero.title}

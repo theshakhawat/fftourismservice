@@ -9,6 +9,7 @@ import {
     KeyRound,
     LayoutDashboard,
     LifeBuoy,
+    Mail,
     MapPinned,
     Menu,
     MessageSquareQuote,
@@ -76,8 +77,8 @@ export const adminNavigation = [
         items: [
             { label: 'Bookings', href: '/admin/bookings', icon: CalendarCheck, badge: 'pendingBookings' },
             { label: 'Contacts', href: '/admin/contacts', icon: Inbox, badge: 'unreadContacts' },
-            { label: 'Travelers', href: '/admin/users', icon: Users, soon: true },
-            { label: 'Subscribers', href: '/admin/subscribers', icon: Newspaper, soon: true },
+            { label: 'Travelers', href: '/admin/travelers', icon: Users },
+            { label: 'Subscribers', href: '/admin/subscribers', icon: Newspaper },
         ],
     },
     {
@@ -90,11 +91,17 @@ export const adminNavigation = [
         ],
     },
     {
+        heading: 'Settings',
+        items: [
+            { label: 'General', href: '/admin/settings/general', icon: Settings },
+            { label: 'Mail Settings', href: '/admin/settings/mail', icon: Mail },
+        ],
+    },
+    {
         heading: 'Account',
         items: [
             { label: 'My Profile', href: '/admin/profile', icon: UserRound },
             { label: 'Change Password', href: '/admin/password', icon: KeyRound },
-            { label: 'Settings', href: '/admin/settings', icon: Settings, soon: true },
         ],
     },
 ];

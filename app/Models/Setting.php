@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Site-wide values that admins can edit, stored as JSON per key.
@@ -40,6 +43,28 @@ class Setting extends Model
      * Key holding the footer columns, texts and switches.
      */
     public const string FOOTER = 'footer';
+
+    /**
+     * Key holding the mail server (SMTP) settings saved from the admin panel.
+     */
+    public const string MAIL = 'mail';
+
+    /**
+     * Key holding the website name, logo, icon, SEO texts and custom CSS.
+     */
+    public const string GENERAL = 'general';
+
+    /**
+     * Public-disk folder for the uploaded logo and browser icon.
+     */
+    public const string BRANDING_FOLDER = 'branding';
+
+    /**
+     * Ways the connection to the mail server can be secured.
+     *
+     * @var array<int, string>
+     */
+    public const array MAIL_ENCRYPTIONS = ['tls', 'ssl', 'none'];
 
     /**
      * Key holding the "Call for visa information" phone list.
@@ -255,6 +280,114 @@ class Setting extends Model
             'newsletter' => $footer['newsletter']['is_visible'] ? Arr::except($footer['newsletter'], 'is_visible') : null,
             'copyright' => $footer['copyright'],
         ];
+    }
+
+    /**
+     * General settings as saved by an admin, over the config/site.php defaults.
+     *
+     * @return array{name: string, tagline: string, logo: ?string, favicon: ?string, meta_title: string, meta_description: string, meta_keywords: string, custom_css: string}
+     */
+    public static function general(): array
+    {
+        $saved = (array) static::get(self::GENERAL, []);
+        $defaults = [
+            'name' => (string) config('site.name'),
+            'tagline' => (string) config('site.tagline'),
+            'logo' => null,
+            'favicon' => null,
+            'meta_title' => '',
+            'meta_description' => (string) config('site.description'),
+            'meta_keywords' => '',
+            'custom_css' => '',
+        ];
+
+        return array_replace($defaults, Arr::only($saved, array_keys($defaults)));
+    }
+
+    /**
+     * What the website needs to show the brand and SEO tags: names, image URLs and texts.
+     *
+     * @return array{name: string, tagline: string, logo: string, favicon: ?string, meta_title: string, meta_description: string, meta_keywords: string, custom_css: string}
+     */
+    public static function branding(): array
+    {
+        $general = self::general();
+        $url = fn (?string $path): ?string => $path ? Storage::disk('public')->url($path) : null;
+
+        return [
+            ...$general,
+            'logo' => $url($general['logo']) ?? asset((string) config('site.logo')),
+            'favicon' => $url($general['favicon']),
+        ];
+    }
+
+    /**
+     * Mail server settings saved from the admin panel, without the password;
+     * null while the website still sends with the .env settings.
+     *
+     * @return array{host: string, port: int, encryption: string, username: ?string, from_address: string, from_name: string, has_password: bool}|null
+     */
+    public static function mailSettings(): ?array
+    {
+        $saved = static::get(self::MAIL);
+
+        if (! is_array($saved) || blank($saved['host'] ?? null)) {
+            return null;
+        }
+
+        return [
+            'host' => (string) $saved['host'],
+            'port' => (int) ($saved['port'] ?? 587),
+            'encryption' => in_array($saved['encryption'] ?? null, self::MAIL_ENCRYPTIONS, true) ? $saved['encryption'] : 'tls',
+            'username' => filled($saved['username'] ?? null) ? (string) $saved['username'] : null,
+            'from_address' => (string) ($saved['from_address'] ?? ''),
+            'from_name' => (string) ($saved['from_name'] ?? ''),
+            'has_password' => filled($saved['password'] ?? null),
+        ];
+    }
+
+    /**
+     * The saved mail password, decrypted; null when none is saved or it can no longer be read (APP_KEY changed).
+     */
+    public static function mailPassword(): ?string
+    {
+        $encrypted = static::get(self::MAIL)['password'] ?? null;
+
+        if (blank($encrypted)) {
+            return null;
+        }
+
+        try {
+            return Crypt::decryptString($encrypted);
+        } catch (DecryptException) {
+            return null;
+        }
+    }
+
+    /**
+     * Send mail with the admin's saved SMTP settings instead of the .env ones, when there are any.
+     */
+    public static function applyMailSettings(): void
+    {
+        $saved = self::mailSettings();
+
+        if ($saved === null) {
+            return;
+        }
+
+        config([
+            'mail.default' => 'smtp',
+            'mail.mailers.smtp.url' => null,
+            'mail.mailers.smtp.scheme' => $saved['encryption'] === 'ssl' ? 'smtps' : 'smtp',
+            'mail.mailers.smtp.host' => $saved['host'],
+            'mail.mailers.smtp.port' => $saved['port'],
+            'mail.mailers.smtp.username' => $saved['username'],
+            'mail.mailers.smtp.password' => self::mailPassword(),
+            'mail.mailers.smtp.auto_tls' => $saved['encryption'] !== 'none',
+            'mail.mailers.smtp.require_tls' => $saved['encryption'] === 'tls',
+            'mail.from.address' => $saved['from_address'],
+            'mail.from.name' => $saved['from_name'],
+        ]);
     }
 
     /**

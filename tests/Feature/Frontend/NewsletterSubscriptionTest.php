@@ -40,4 +40,15 @@ class NewsletterSubscriptionTest extends TestCase
 
         $this->assertDatabaseCount('newsletter_subscribers', 1);
     }
+
+    public function test_someone_who_unsubscribed_can_subscribe_again(): void
+    {
+        $subscriber = NewsletterSubscriber::factory()->unsubscribed()->create(['email' => 'traveler@example.com']);
+
+        $this->post(route('newsletter.subscribe'), ['email' => 'traveler@example.com'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseCount('newsletter_subscribers', 1);
+        $this->assertTrue($subscriber->refresh()->isSubscribed());
+    }
 }

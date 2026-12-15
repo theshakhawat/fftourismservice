@@ -17,6 +17,7 @@ export default function Register() {
         password: '',
         password_confirmation: '',
         terms: false,
+        newsletter: false,
     });
 
     function submit(event) {
@@ -117,6 +118,12 @@ export default function Register() {
                     />
                     {errors.terms && <p className="mt-1.5 text-xs font-medium text-red-500">{errors.terms}</p>}
                 </div>
+
+                <Checkbox
+                    checked={data.newsletter}
+                    onChange={(e) => setData('newsletter', e.target.checked)}
+                    label="Yes, send me the newsletter with travel news, deals and special offers."
+                />
 
                 <SubmitButton processing={processing} processingLabel="Creating account..." icon={UserPlus}>
                     Create Account

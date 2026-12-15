@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\SubscriberStatus;
 use App\Models\NewsletterSubscriber;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -19,6 +20,17 @@ class NewsletterSubscriberFactory extends Factory
     {
         return [
             'email' => fake()->unique()->safeEmail(),
+            'status' => SubscriberStatus::Subscribed,
         ];
+    }
+
+    /**
+     * Indicate that the subscriber has left the list.
+     */
+    public function unsubscribed(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'status' => SubscriberStatus::Unsubscribed,
+        ]);
     }
 }

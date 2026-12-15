@@ -1,4 +1,4 @@
-import { Head } from '@inertiajs/react';
+import { Head, usePage } from '@inertiajs/react';
 import BlogSection from '@/Components/Home/BlogSection';
 import CallToAction from '@/Components/Home/CallToAction';
 import FeatureHighlights from '@/Components/Home/FeatureHighlights';
@@ -11,16 +11,13 @@ import TravelServices from '@/Components/Home/TravelServices';
 import FrontendLayout from '@/Layouts/FrontendLayout';
 
 export default function Home({ destinations, packages, services, testimonials, testimonialSection, posts, filters, tourTypes }) {
+    const { site } = usePage().props;
     const filtered = Boolean(filters.destination || filters.tour_type);
 
     return (
         <>
-            <Head title="Discover Amazing Destinations">
-                <meta
-                    name="description"
-                    content="Plan your next adventure with our best tour packages across Bangladesh and around the world."
-                />
-            </Head>
+            {/* The home page uses the SEO title and description from Admin → General Settings. */}
+            <Head title={site.meta_title || 'Discover Amazing Destinations'} />
 
             <HeroSection />
             <SearchBar filters={filters} destinations={destinations} tourTypes={tourTypes} />
