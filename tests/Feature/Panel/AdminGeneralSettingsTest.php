@@ -96,6 +96,33 @@ class AdminGeneralSettingsTest extends TestCase
         $this->assertSame('Green Trips', config('app.name'));
     }
 
+    public function test_custom_javascript_runs_on_public_pages_but_not_in_the_admin_panel(): void
+    {
+        $this->actingAs($this->admin)
+            ->put(route('admin.settings.general.update'), $this->payload(['custom_js' => "window.fnfTracking = '</script>';"]))
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame("window.fnfTracking = '</script>';", Setting::general()['custom_js']);
+
+        $this->get(route('home'))
+            ->assertSee("<script>window.fnfTracking = '<\\/script>';</script>", false);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.settings.general.edit'))
+            ->assertDontSee('<script>window.fnfTracking', false)
+            ->assertInertia(fn (Assert $page) => $page->where('settings.custom_js', "window.fnfTracking = '</script>';"));
+    }
+
+    public function test_a_pasted_snippet_with_script_tags_is_used_as_it_is(): void
+    {
+        $snippet = '<script async src="https://www.googletagmanager.com/gtag/js?id=G-TEST"></script>';
+
+        $this->actingAs($this->admin)
+            ->put(route('admin.settings.general.update'), $this->payload(['custom_js' => $snippet]));
+
+        $this->get(route('home'))->assertSee($snippet, false);
+    }
+
     public function test_images_can_be_replaced_and_removed(): void
     {
         $this->actingAs($this->admin)->put(route('admin.settings.general.update'), $this->payload([

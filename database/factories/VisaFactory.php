@@ -17,13 +17,20 @@ class VisaFactory extends Factory
      */
     public function definition(): array
     {
+        $embassyFee = fake()->numberBetween(20, 300) * 100;
+        $serviceCharge = 1500;
+
         return [
             'country' => fake()->unique()->country(),
             'visa_type' => 'Tourist Visa',
             'title' => null,
             'image' => null,
-            'price' => fake()->numberBetween(30, 400) * 100,
-            'price_note' => 'Visa Fee + Service Charge',
+            'price' => $embassyFee + $serviceCharge,
+            'fees' => [
+                ['label' => 'Embassy fee', 'amount' => $embassyFee],
+                ['label' => 'Service charge', 'amount' => $serviceCharge],
+            ],
+            'price_note' => 'Embassy fees can change without notice.',
             'processing_time' => '10-15 working days',
             'validity' => '3 months',
             'entry_type' => 'Single entry',

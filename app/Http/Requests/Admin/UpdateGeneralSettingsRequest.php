@@ -14,6 +14,8 @@ class UpdateGeneralSettingsRequest extends FormRequest
 {
     public const int MAX_CSS = 20000;
 
+    public const int MAX_JS = 20000;
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -40,6 +42,7 @@ class UpdateGeneralSettingsRequest extends FormRequest
             'meta_description' => Str::squish((string) $this->input('meta_description')),
             'meta_keywords' => $keywords,
             'custom_css' => trim(str_replace("\r\n", "\n", (string) $this->input('custom_css'))),
+            'custom_js' => trim(str_replace("\r\n", "\n", (string) $this->input('custom_js'))),
             'remove_logo' => $this->boolean('remove_logo'),
             'remove_favicon' => $this->boolean('remove_favicon'),
         ]);
@@ -63,6 +66,7 @@ class UpdateGeneralSettingsRequest extends FormRequest
             'meta_description' => ['nullable', 'string', 'max:300'],
             'meta_keywords' => ['nullable', 'string', 'max:500'],
             'custom_css' => ['nullable', 'string', 'max:'.self::MAX_CSS],
+            'custom_js' => ['nullable', 'string', 'max:'.self::MAX_JS],
         ];
     }
 
@@ -80,13 +84,14 @@ class UpdateGeneralSettingsRequest extends FormRequest
             'favicon.max' => 'The icon must be 1 MB or smaller.',
             'meta_title.max' => 'Keep the title under 70 characters so search engines show all of it.',
             'custom_css.max' => 'Custom CSS can be up to '.number_format(self::MAX_CSS).' characters.',
+            'custom_js.max' => 'Custom JavaScript can be up to '.number_format(self::MAX_JS).' characters.',
         ];
     }
 
     /**
      * The text settings ready to save. "</" is escaped so the CSS can never close its <style> tag.
      *
-     * @return array{name: string, tagline: string, meta_title: string, meta_description: string, meta_keywords: string, custom_css: string}
+     * @return array{name: string, tagline: string, meta_title: string, meta_description: string, meta_keywords: string, custom_css: string, custom_js: string}
      */
     public function texts(): array
     {
@@ -99,6 +104,7 @@ class UpdateGeneralSettingsRequest extends FormRequest
             'meta_description' => (string) ($validated['meta_description'] ?? ''),
             'meta_keywords' => (string) ($validated['meta_keywords'] ?? ''),
             'custom_css' => str_replace('</', '<\/', (string) ($validated['custom_css'] ?? '')),
+            'custom_js' => (string) ($validated['custom_js'] ?? ''),
         ];
     }
 }

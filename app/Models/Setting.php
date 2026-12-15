@@ -45,9 +45,41 @@ class Setting extends Model
     public const string FOOTER = 'footer';
 
     /**
+     * Key holding the home page banner, highlights, section headings and call to action.
+     */
+    public const string HOME = 'home';
+
+    /**
+     * Public-disk folder for the uploaded home page banner photo.
+     */
+    public const string HOME_FOLDER = 'home';
+
+    /**
+     * Home page sections filled from the catalogue, in the order they appear.
+     *
+     * @var array<int, string>
+     */
+    public const array HOME_LIST_SECTIONS = ['destinations', 'packages', 'services', 'blog'];
+
+    /**
      * Key holding the mail server (SMTP) settings saved from the admin panel.
      */
     public const string MAIL = 'mail';
+
+    /**
+     * Key holding the SSLCommerz payment gateway account saved from the admin panel.
+     */
+    public const string SSLCOMMERZ = 'sslcommerz';
+
+    /**
+     * SSLCommerz modes: sandbox takes test cards only, live takes real payments.
+     *
+     * @var array<string, string>
+     */
+    public const array SSLCOMMERZ_HOSTS = [
+        'sandbox' => 'https://sandbox.sslcommerz.com',
+        'live' => 'https://securepay.sslcommerz.com',
+    ];
 
     /**
      * Key holding the website name, logo, icon, SEO texts and custom CSS.
@@ -126,6 +158,62 @@ class Setting extends Model
         $contact = array_replace($defaults, Arr::only(static::get(self::CONTACT, []), self::CONTACT_FIELDS));
 
         return [...$contact, 'socials' => self::normalizeSocials($contact['socials'] ?? [])];
+    }
+
+    /**
+     * Home page content: for each section, saved values over the config/home.php defaults.
+     * The banner photo is a public-disk path, or null for the default photo.
+     *
+     * @return array{hero: array<string, mixed>, search: array{is_visible: bool}, highlights: array{is_visible: bool, items: array<int, array{icon: string, title: string, subtitle: string}>}, destinations: array<string, mixed>, packages: array<string, mixed>, services: array<string, mixed>, blog: array<string, mixed>, cta: array<string, mixed>}
+     */
+    public static function home(): array
+    {
+        $saved = (array) static::get(self::HOME, []);
+        $defaults = config('home');
+        $section = function (string $name) use ($saved, $defaults): array {
+            $merged = array_replace($defaults[$name], Arr::only((array) ($saved[$name] ?? []), array_keys($defaults[$name])));
+
+            return collect($merged)
+                ->map(fn (mixed $value, string $key): mixed => match (true) {
+                    $key === 'is_visible' => (bool) $value,
+                    $key === 'count' => (int) $value,
+                    $key === 'image' => filled($value) ? (string) $value : null,
+                    default => (string) $value,
+                })
+                ->all();
+        };
+
+        $savedHighlights = (array) ($saved['highlights'] ?? []);
+        $items = array_key_exists('items', $savedHighlights) ? (array) $savedHighlights['items'] : $defaults['highlights']['items'];
+
+        return [
+            'hero' => $section('hero'),
+            'search' => ['is_visible' => (bool) ($saved['search']['is_visible'] ?? $defaults['search']['is_visible'])],
+            'highlights' => [
+                'is_visible' => (bool) ($savedHighlights['is_visible'] ?? $defaults['highlights']['is_visible']),
+                'items' => collect($items)
+                    ->filter(fn (mixed $item): bool => is_array($item) && filled($item['title'] ?? null))
+                    ->map(fn (array $item): array => [
+                        'icon' => (string) ($item['icon'] ?? 'plane'),
+                        'title' => (string) $item['title'],
+                        'subtitle' => (string) ($item['subtitle'] ?? ''),
+                    ])
+                    ->values()
+                    ->all(),
+            ],
+            ...collect(self::HOME_LIST_SECTIONS)->mapWithKeys(fn (string $name): array => [$name => $section($name)])->all(),
+            'cta' => $section('cta'),
+        ];
+    }
+
+    /**
+     * Public URL of the home page banner photo: the uploaded one or the default.
+     */
+    public static function homeHeroImageUrl(): string
+    {
+        $image = self::home()['hero']['image'];
+
+        return $image !== null ? Storage::disk('public')->url($image) : asset((string) config('home.default_hero_image'));
     }
 
     /**
@@ -285,7 +373,7 @@ class Setting extends Model
     /**
      * General settings as saved by an admin, over the config/site.php defaults.
      *
-     * @return array{name: string, tagline: string, logo: ?string, favicon: ?string, meta_title: string, meta_description: string, meta_keywords: string, custom_css: string}
+     * @return array{name: string, tagline: string, logo: ?string, favicon: ?string, meta_title: string, meta_description: string, meta_keywords: string, custom_css: string, custom_js: string}
      */
     public static function general(): array
     {
@@ -299,6 +387,7 @@ class Setting extends Model
             'meta_description' => (string) config('site.description'),
             'meta_keywords' => '',
             'custom_css' => '',
+            'custom_js' => '',
         ];
 
         return array_replace($defaults, Arr::only($saved, array_keys($defaults)));
@@ -307,7 +396,7 @@ class Setting extends Model
     /**
      * What the website needs to show the brand and SEO tags: names, image URLs and texts.
      *
-     * @return array{name: string, tagline: string, logo: string, favicon: ?string, meta_title: string, meta_description: string, meta_keywords: string, custom_css: string}
+     * @return array{name: string, tagline: string, logo: string, favicon: ?string, meta_title: string, meta_description: string, meta_keywords: string, custom_css: string, custom_js: string}
      */
     public static function branding(): array
     {
@@ -319,6 +408,26 @@ class Setting extends Model
             'logo' => $url($general['logo']) ?? asset((string) config('site.logo')),
             'favicon' => $url($general['favicon']),
         ];
+    }
+
+    /**
+     * The admin's custom JavaScript as HTML for the page: pasted snippets that already
+     * have <script> tags (Google Analytics, Facebook Pixel, chat widgets) are used as they
+     * are; plain code is wrapped in a <script> tag that it cannot close early.
+     */
+    public static function customJavaScriptHtml(string $code): string
+    {
+        $code = trim($code);
+
+        if ($code === '') {
+            return '';
+        }
+
+        if (preg_match('/<script\b/i', $code) === 1) {
+            return $code;
+        }
+
+        return '<script>'.preg_replace('#</(script)#i', '<\\/$1', $code).'</script>';
     }
 
     /**
@@ -344,6 +453,68 @@ class Setting extends Model
             'from_name' => (string) ($saved['from_name'] ?? ''),
             'has_password' => filled($saved['password'] ?? null),
         ];
+    }
+
+    /**
+     * SSLCommerz settings saved from the admin panel, without the store password; null until saved.
+     *
+     * @return array{enabled: bool, mode: string, store_id: string, has_password: bool}|null
+     */
+    public static function sslCommerzSettings(): ?array
+    {
+        $saved = static::get(self::SSLCOMMERZ);
+
+        if (! is_array($saved) || blank($saved['store_id'] ?? null)) {
+            return null;
+        }
+
+        return [
+            'enabled' => (bool) ($saved['enabled'] ?? false),
+            'mode' => array_key_exists($saved['mode'] ?? null, self::SSLCOMMERZ_HOSTS) ? $saved['mode'] : 'sandbox',
+            'store_id' => (string) $saved['store_id'],
+            'has_password' => filled($saved['store_password'] ?? null),
+        ];
+    }
+
+    /**
+     * Everything needed to talk to SSLCommerz, with the store password decrypted;
+     * null when the account is not set up or the password can no longer be read (APP_KEY changed).
+     *
+     * @return array{enabled: bool, sandbox: bool, store_id: string, store_password: string, session_url: string, validation_url: string}|null
+     */
+    public static function sslCommerzCredentials(): ?array
+    {
+        $settings = self::sslCommerzSettings();
+        $encrypted = static::get(self::SSLCOMMERZ)['store_password'] ?? null;
+
+        if ($settings === null || blank($encrypted)) {
+            return null;
+        }
+
+        try {
+            $password = Crypt::decryptString($encrypted);
+        } catch (DecryptException) {
+            return null;
+        }
+
+        $host = self::SSLCOMMERZ_HOSTS[$settings['mode']];
+
+        return [
+            'enabled' => $settings['enabled'],
+            'sandbox' => $settings['mode'] === 'sandbox',
+            'store_id' => $settings['store_id'],
+            'store_password' => $password,
+            'session_url' => "{$host}/gwprocess/v4/api.php",
+            'validation_url' => "{$host}/validator/api/validationserverAPI.php",
+        ];
+    }
+
+    /**
+     * Whether the website can take online payments through SSLCommerz right now.
+     */
+    public static function acceptsOnlinePayments(): bool
+    {
+        return self::sslCommerzCredentials()['enabled'] ?? false;
     }
 
     /**

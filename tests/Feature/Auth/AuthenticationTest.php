@@ -108,6 +108,7 @@ class AuthenticationTest extends TestCase
                     'id' => $user->id,
                     'name' => 'Karim Hasan',
                     'email' => $user->email,
+                    'phone' => $user->phone,
                     'avatar' => null,
                     'role' => 'user',
                     'role_label' => 'Traveler',

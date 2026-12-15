@@ -18,6 +18,7 @@ function formValues(settings) {
         meta_description: settings.meta_description,
         meta_keywords: settings.meta_keywords,
         custom_css: settings.custom_css,
+        custom_js: settings.custom_js,
         logo: null,
         remove_logo: false,
         favicon: null,
@@ -146,7 +147,7 @@ function SearchPreview({ name, title, description }) {
     );
 }
 
-export default function GeneralSettings({ settings, defaults, maxCss }) {
+export default function GeneralSettings({ settings, defaults, maxCss, maxJs }) {
     const {
         data,
         setData,
@@ -402,6 +403,45 @@ export default function GeneralSettings({ settings, defaults, maxCss }) {
                             <CharacterCount
                                 value={data.custom_css}
                                 max={maxCss}
+                            />
+                        </div>
+                    </div>
+                </FormSection>
+
+                <FormSection
+                    title="Custom JavaScript"
+                    description="Code added to the end of every public page (not the admin panel), e.g. Google Analytics, Facebook Pixel or a live chat widget. Only paste code from a source you trust: it runs for every visitor."
+                >
+                    <div>
+                        <FormField
+                            label="JavaScript"
+                            htmlFor="custom_js"
+                            error={errors.custom_js}
+                            hint="Paste plain JavaScript, or a whole snippet with its <script> tags as the provider gives it."
+                        >
+                            <TextArea
+                                id="custom_js"
+                                rows={10}
+                                spellCheck={false}
+                                value={data.custom_js}
+                                onChange={(e) =>
+                                    setData("custom_js", e.target.value)
+                                }
+                                placeholder={
+                                    "// Example\ndocument.addEventListener('DOMContentLoaded', () => {\n    console.log('Hello from FNF Tourism');\n});"
+                                }
+                                className="font-mono text-xs leading-relaxed"
+                                error={errors.custom_js}
+                            />
+                        </FormField>
+                        <div className="mt-1 flex items-start justify-between gap-4 text-xs text-gray-400">
+                            <span>
+                                Changes show after a full page reload of the
+                                website.
+                            </span>
+                            <CharacterCount
+                                value={data.custom_js}
+                                max={maxJs}
                             />
                         </div>
                     </div>

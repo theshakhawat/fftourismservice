@@ -1,12 +1,13 @@
 import { forwardRef } from 'react';
 import { Link } from '@inertiajs/react';
-import { Bell, CalendarCheck, Mail, MessageCircle } from 'lucide-react';
+import { Bell, CalendarCheck, FileCheck2, Mail, MessageCircle } from 'lucide-react';
 import { cn } from '@/Utils/format';
 
 const kindIcons = {
     contact_message: Mail,
     booking: CalendarCheck,
     comment: MessageCircle,
+    visa_application: FileCheck2,
 };
 
 /**

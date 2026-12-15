@@ -8,16 +8,18 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
  * A visa the agency helps travelers apply for, with its price and required documents.
  *
- * requirements: [{ title: "Passport", points: ["Valid for 6 months...", ...] }, ...]
+ * requirements: [{ title: "Passport", points: ["Valid for 6 months...", ...], optional: false }, ...]
+ * Travelers upload a file for each group when they apply; optional groups may be skipped.
  */
 #[Fillable([
-    'country', 'visa_type', 'slug', 'title', 'image', 'price', 'price_note', 'processing_time',
+    'country', 'visa_type', 'slug', 'title', 'image', 'price', 'fees', 'price_note', 'processing_time',
     'validity', 'entry_type', 'overview', 'requirements', 'notes', 'is_published', 'sort_order',
 ])]
 class Visa extends Model
@@ -37,6 +39,15 @@ class Visa extends Model
      */
     public const array SUGGESTED_TYPES = [
         'Tourist Visa', 'Business Visa', 'Student Visa', 'Medical Visa', 'Work Visa', 'Transit Visa', 'Family Visit Visa',
+    ];
+
+    /**
+     * Cost line names offered as one-click suggestions in the admin form.
+     *
+     * @var array<int, string>
+     */
+    public const array SUGGESTED_FEES = [
+        'Embassy fee', 'Service charge', 'VFS / processing fee', 'Courier fee', 'Travel insurance', 'Other charges',
     ];
 
     /**
@@ -88,6 +99,32 @@ class Visa extends Model
     }
 
     /**
+     * @return HasMany<VisaApplication, $this>
+     */
+    public function applications(): HasMany
+    {
+        return $this->hasMany(VisaApplication::class);
+    }
+
+    /**
+     * The document groups, each with its optional flag; groups saved before the flag existed are required.
+     *
+     * @return array<int, array{title: string, points: array<int, string>, optional: bool}>
+     */
+    public function documentRequirements(): array
+    {
+        return collect($this->requirements ?? [])
+            ->filter(fn (mixed $group): bool => is_array($group) && filled($group['title'] ?? null))
+            ->map(fn (array $group): array => [
+                'title' => (string) $group['title'],
+                'points' => array_values((array) ($group['points'] ?? [])),
+                'optional' => (bool) ($group['optional'] ?? false),
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
      * Public URL of the cover photo, if there is one.
      */
     public function imageUrl(): ?string
@@ -134,6 +171,23 @@ class Visa extends Model
     }
 
     /**
+     * The cost lines shown in the Cost Summary (embassy fee, service charge, ...);
+     * a visa without lines shows its total price as one line.
+     *
+     * @return array<int, array{label: string, amount: int}>
+     */
+    public function feeLines(): array
+    {
+        $lines = collect($this->fees ?? [])
+            ->filter(fn (mixed $fee): bool => is_array($fee) && filled($fee['label'] ?? null))
+            ->map(fn (array $fee): array => ['label' => (string) $fee['label'], 'amount' => (int) ($fee['amount'] ?? 0)])
+            ->values()
+            ->all();
+
+        return $lines !== [] ? $lines : [['label' => 'Visa fee & service charge', 'amount' => (int) $this->price]];
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
@@ -142,6 +196,7 @@ class Visa extends Model
     {
         return [
             'price' => 'integer',
+            'fees' => 'array',
             'requirements' => 'array',
             'is_published' => 'boolean',
             'sort_order' => 'integer',

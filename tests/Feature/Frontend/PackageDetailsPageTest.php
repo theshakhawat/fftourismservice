@@ -11,6 +11,7 @@ use App\Models\TourPackage;
 use App\Models\User;
 use App\Notifications\BookingRequested;
 use App\Notifications\ContactMessageReceived;
+use App\Notifications\TravelerAccountCreated;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -102,39 +103,57 @@ class PackageDetailsPageTest extends TestCase
         $this->get('/packages/no-such-tour')->assertNotFound();
     }
 
-    public function test_visitor_can_request_a_booking_and_admins_are_notified(): void
+    public function test_guest_booking_creates_an_account_signs_in_and_notifies_admins(): void
     {
         Notification::fake();
         $admin = User::factory()->admin()->create();
-        $traveler = User::factory()->create();
 
         $this->post(route('packages.bookings.store', $this->tourPackage), $this->bookingPayload([
             'unit_price' => 1,
             'estimated_total' => 1,
         ]))
             ->assertSessionHasNoErrors()
-            ->assertRedirect();
+            ->assertRedirect(route('user.bookings.show', Booking::sole()))
+            ->assertInertiaFlash('success');
 
         $booking = Booking::sole();
+        $traveler = User::query()->where('email', 'tanvir@example.com')->sole();
 
+        $this->assertAuthenticatedAs($traveler);
+        $this->assertFalse($traveler->isAdmin());
+        $this->assertSame('Tanvir Ahmed', $traveler->name);
+        $this->assertSame($traveler->id, $booking->user_id);
         $this->assertMatchesRegularExpression('/^FNF-[A-Z0-9]{6}$/', $booking->reference);
-        $this->assertSame('Tanvir Ahmed', $booking->name);
-        $this->assertSame('tanvir@example.com', $booking->email);
         $this->assertSame('Srimangal and Sylhet Tour', $booking->package_title);
         $this->assertSame(BookingStatus::Pending, $booking->status);
         $this->assertSame(14500, $booking->unit_price);
         $this->assertSame(10000, $booking->child_unit_price);
         $this->assertSame(14500 * 2 + 10000, $booking->estimated_total, 'Adults and children pay their own price, infants travel free.');
-        $this->assertNull($booking->user_id);
 
         Notification::assertSentTo($admin, BookingRequested::class);
-        Notification::assertNotSentTo($traveler, BookingRequested::class);
+        Notification::assertSentTo($traveler, TravelerAccountCreated::class);
     }
 
-    public function test_booking_reference_is_flashed_back_to_the_page(): void
+    public function test_guest_whose_email_has_an_account_must_log_in(): void
     {
-        $this->post(route('packages.bookings.store', $this->tourPackage), $this->bookingPayload())
-            ->assertInertiaFlash('booking.reference', Booking::sole()->reference);
+        User::factory()->create(['email' => 'tanvir@example.com']);
+
+        $this->from(route('packages.show', $this->tourPackage))
+            ->post(route('packages.bookings.store', $this->tourPackage), $this->bookingPayload())
+            ->assertSessionHasErrors(['email' => 'This email already has an account. Please log in to continue.']);
+
+        $this->assertGuest();
+        $this->assertDatabaseCount('bookings', 0);
+        $this->assertSame(route('packages.show', $this->tourPackage), session('url.intended'));
+    }
+
+    public function test_admins_cannot_book(): void
+    {
+        $this->actingAs(User::factory()->admin()->create())
+            ->post(route('packages.bookings.store', $this->tourPackage), $this->bookingPayload())
+            ->assertSessionHasErrors('account');
+
+        $this->assertDatabaseCount('bookings', 0);
     }
 
     public function test_booking_is_linked_to_the_signed_in_traveler(): void

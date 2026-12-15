@@ -8,24 +8,25 @@ use App\Models\Booking;
 use App\Models\TourPackage;
 use App\Models\User;
 use App\Notifications\BookingRequested;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Notification;
-use Inertia\Inertia;
+use Symfony\Component\HttpFoundation\Response;
 
 class BookingController extends Controller
 {
     /**
-     * Save a booking request for a tour package and notify every admin.
-     * Prices are taken from the package, never from the form.
+     * Book a tour package for the traveler (a guest gets an account), notify every admin,
+     * then go to the payment page. Prices are taken from the package, never from the form.
      */
-    public function store(StoreBookingRequest $request, TourPackage $tourPackage): RedirectResponse
+    public function store(StoreBookingRequest $request, TourPackage $tourPackage): Response
     {
         $details = $request->safe()->except('website');
+        $traveler = $request->traveler();
+
         $booking = Booking::create([
             ...$details,
             'tour_package_id' => $tourPackage->id,
             'package_title' => $tourPackage->title,
-            'user_id' => $request->user()?->id,
+            'user_id' => $traveler->id,
             'unit_price' => $tourPackage->price,
             'child_unit_price' => $tourPackage->child_price,
             'estimated_total' => $tourPackage->priceFor($details['adults'], $details['children']),
@@ -34,13 +35,6 @@ class BookingController extends Controller
 
         Notification::send(User::query()->admins()->get(), new BookingRequested($booking));
 
-        Inertia::flash('booking', [
-            'reference' => $booking->reference,
-            'travel_date' => $booking->travel_date->format('l, j F Y'),
-            'email' => $booking->email,
-            'phone' => $booking->phone,
-        ]);
-
-        return back();
+        return $this->checkoutOrShow($booking, "Booking {$booking->reference} was sent. Our team will contact you to confirm it.");
     }
 }

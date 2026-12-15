@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import { CalendarCheck, CalendarDays, ChevronRight, Search, Users, X } from 'lucide-react';
 import BookingStatusBadge from '@/Components/Admin/BookingStatusBadge';
+import PaymentBadge from '@/Components/Payment/PaymentBadge';
 import Avatar from '@/Components/Panel/Avatar';
 import FilterTabs from '@/Components/Panel/FilterTabs';
 import PageTitle from '@/Components/Panel/PageTitle';
@@ -129,6 +130,7 @@ export default function Bookings({ bookings, filters, counts }) {
                                         <p className="mt-0.5 truncate text-sm text-gray-600">{booking.package}</p>
                                         <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-gray-500">
                                             <BookingStatusBadge status={booking.status} label={booking.status_label} />
+                                            <PaymentBadge paid={booking.is_paid} />
                                             <span className="inline-flex items-center gap-1">
                                                 <CalendarDays className="size-3.5" /> {booking.travel_date}
                                             </span>

@@ -36,5 +36,10 @@
     </head>
     <body class="font-sans antialiased">
         <x-inertia::app />
+
+        {{-- Custom JavaScript from Admin → General Settings; left out of the admin panel so a broken script can always be fixed there. --}}
+        @unless (str_starts_with($page['component'], 'Admin/'))
+            {!! \App\Models\Setting::customJavaScriptHtml($branding['custom_js']) !!}
+        @endunless
     </body>
 </html>

@@ -12,11 +12,13 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\DestinationController as AdminDestinationController;
 use App\Http\Controllers\Admin\FooterSettingsController as AdminFooterSettingsController;
 use App\Http\Controllers\Admin\GeneralSettingsController as AdminGeneralSettingsController;
+use App\Http\Controllers\Admin\HomeSettingsController as AdminHomeSettingsController;
 use App\Http\Controllers\Admin\MailSettingsController as AdminMailSettingsController;
 use App\Http\Controllers\Admin\NavigationSettingsController as AdminNavigationSettingsController;
 use App\Http\Controllers\Admin\NewsletterSubscriberController as AdminNewsletterSubscriberController;
 use App\Http\Controllers\Admin\NotificationController as AdminNotificationController;
 use App\Http\Controllers\Admin\PasswordController as AdminPasswordController;
+use App\Http\Controllers\Admin\PaymentSettingsController as AdminPaymentSettingsController;
 use App\Http\Controllers\Admin\ProfileAvatarController as AdminProfileAvatarController;
 use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
 use App\Http\Controllers\Admin\ServiceController as AdminServiceController;
@@ -24,6 +26,7 @@ use App\Http\Controllers\Admin\TestimonialController as AdminTestimonialControll
 use App\Http\Controllers\Admin\TourPackageController as AdminTourPackageController;
 use App\Http\Controllers\Admin\TourTypeController as AdminTourTypeController;
 use App\Http\Controllers\Admin\TravelerController as AdminTravelerController;
+use App\Http\Controllers\Admin\VisaApplicationController as AdminVisaApplicationController;
 use App\Http\Controllers\Admin\VisaController as AdminVisaController;
 use App\Http\Controllers\Frontend\AboutController;
 use App\Http\Controllers\Frontend\BlogCommentController;
@@ -35,17 +38,27 @@ use App\Http\Controllers\Frontend\DestinationController;
 use App\Http\Controllers\Frontend\HomeController;
 use App\Http\Controllers\Frontend\NewsletterSubscriptionController;
 use App\Http\Controllers\Frontend\PackageInquiryController;
+use App\Http\Controllers\Frontend\SearchController;
+use App\Http\Controllers\Frontend\SslCommerzController;
 use App\Http\Controllers\Frontend\TourPackageController;
 use App\Http\Controllers\Frontend\VisaApplicationController;
 use App\Http\Controllers\Frontend\VisaController;
+use App\Http\Controllers\User\BookingController as UserBookingController;
 use App\Http\Controllers\User\DashboardController as UserDashboardController;
+use App\Http\Controllers\User\VisaApplicationController as UserVisaApplicationController;
+use App\Http\Middleware\ApplySiteSettings;
+use App\Http\Middleware\HandleInertiaRequests;
 use App\Models\User;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 /*
 | Public website
 */
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/search', [SearchController::class, 'index'])->name('search');
 
 Route::get('/destinations', [DestinationController::class, 'index'])->name('destinations.index');
 Route::get('/destinations/{destination:slug}', [DestinationController::class, 'show'])->name('destinations.show');
@@ -86,12 +99,36 @@ Route::post('/newsletter', [NewsletterSubscriptionController::class, 'store'])
     ->name('newsletter.subscribe');
 
 /*
+| SSLCommerz sends the traveler's browser and its own server back here. No session (a new one
+| would sign the traveler out) and no CSRF token (the form comes from SSLCommerz).
+*/
+Route::prefix('payments/sslcommerz')
+    ->name('payments.sslcommerz.')
+    ->withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, PreventRequestForgery::class, HandleInertiaRequests::class, ApplySiteSettings::class])
+    ->group(function () {
+        Route::match(['get', 'post'], '/success', [SslCommerzController::class, 'success'])->name('success');
+        Route::match(['get', 'post'], '/fail', [SslCommerzController::class, 'fail'])->name('fail');
+        Route::match(['get', 'post'], '/cancel', [SslCommerzController::class, 'cancel'])->name('cancel');
+        Route::post('/ipn', [SslCommerzController::class, 'ipn'])->name('ipn');
+    });
+
+/*
 | User panel (travelers)
 */
 Route::middleware(['auth', 'role:user'])
     ->name('user.')
     ->group(function () {
         Route::get('/dashboard', [UserDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/dashboard/bookings', [UserBookingController::class, 'index'])->name('bookings.index');
+        Route::get('/dashboard/bookings/{booking:reference}', [UserBookingController::class, 'show'])->name('bookings.show');
+        Route::post('/dashboard/bookings/{booking:reference}/pay', [UserBookingController::class, 'pay'])
+            ->middleware('throttle:10,1')
+            ->name('bookings.pay');
+        Route::get('/dashboard/visa-applications', [UserVisaApplicationController::class, 'index'])->name('visa-applications.index');
+        Route::get('/dashboard/visa-applications/{visaApplication:reference}', [UserVisaApplicationController::class, 'show'])->name('visa-applications.show');
+        Route::post('/dashboard/visa-applications/{visaApplication:reference}/pay', [UserVisaApplicationController::class, 'pay'])
+            ->middleware('throttle:10,1')
+            ->name('visa-applications.pay');
     });
 
 /*
@@ -142,10 +179,19 @@ Route::middleware(['auth', 'role:admin'])
         Route::resource('travelers', AdminTravelerController::class)->only(['index', 'show', 'store', 'update', 'destroy']);
         Route::resource('bookings', AdminBookingController::class)
             ->only(['index', 'show', 'update', 'destroy']);
+        Route::get('visa-applications/{visaApplication}/documents/{document}', [AdminVisaApplicationController::class, 'document'])
+            ->scopeBindings()
+            ->name('visa-applications.documents.show');
+        Route::resource('visa-applications', AdminVisaApplicationController::class)
+            ->only(['index', 'show', 'update', 'destroy'])
+            ->parameters(['visa-applications' => 'visaApplication']);
         Route::resource('contacts', AdminContactMessageController::class)
             ->only(['index', 'show', 'update', 'destroy'])
             ->parameters(['contacts' => 'contactMessage']);
 
+        Route::get('/settings/home', [AdminHomeSettingsController::class, 'edit'])->name('settings.home.edit');
+        Route::put('/settings/home', [AdminHomeSettingsController::class, 'update'])->name('settings.home.update');
+        Route::delete('/settings/home', [AdminHomeSettingsController::class, 'destroy'])->name('settings.home.destroy');
         Route::get('/settings/contact', [AdminContactSettingsController::class, 'edit'])->name('settings.contact.edit');
         Route::put('/settings/contact', [AdminContactSettingsController::class, 'update'])->name('settings.contact.update');
         Route::get('/settings/navigation', [AdminNavigationSettingsController::class, 'edit'])->name('settings.navigation.edit');
@@ -160,6 +206,10 @@ Route::middleware(['auth', 'role:admin'])
         Route::put('/settings/mail', [AdminMailSettingsController::class, 'update'])->name('settings.mail.update');
         Route::delete('/settings/mail', [AdminMailSettingsController::class, 'destroy'])->name('settings.mail.destroy');
         Route::post('/settings/mail/test', [AdminMailSettingsController::class, 'test'])->middleware('throttle:5,1')->name('settings.mail.test');
+        Route::get('/settings/payment', [AdminPaymentSettingsController::class, 'edit'])->name('settings.payment.edit');
+        Route::put('/settings/payment', [AdminPaymentSettingsController::class, 'update'])->name('settings.payment.update');
+        Route::delete('/settings/payment', [AdminPaymentSettingsController::class, 'destroy'])->name('settings.payment.destroy');
+        Route::post('/settings/payment/test', [AdminPaymentSettingsController::class, 'test'])->middleware('throttle:5,1')->name('settings.payment.test');
         Route::get('/settings/about', [AdminAboutSettingsController::class, 'edit'])->name('settings.about.edit');
         Route::put('/settings/about', [AdminAboutSettingsController::class, 'update'])->name('settings.about.update');
 

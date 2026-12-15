@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Frontend\StoreVisaApplicationRequest;
 use App\Http\Requests\Frontend\VisaFilterRequest;
 use App\Models\Setting;
 use App\Models\Visa;
@@ -44,16 +45,22 @@ class VisaController extends Controller
         return Inertia::render('Frontend/VisaDetails', [
             'visa' => [
                 ...$this->card($visa),
+                'fees' => $visa->feeLines(),
                 'price_note' => $visa->price_note,
                 'processing_time' => $visa->processing_time,
                 'validity' => $visa->validity,
                 'entry_type' => $visa->entry_type,
                 'overview' => $visa->overview,
-                'requirements' => $visa->requirements ?? [],
+                'requirements' => $visa->documentRequirements(),
                 'notes_html' => $visa->notesHtml(),
                 'is_published' => $visa->is_published,
             ],
             'contacts' => Setting::visaContacts(),
+            'uploadLimits' => [
+                'files' => StoreVisaApplicationRequest::MAX_FILES,
+                'size_mb' => StoreVisaApplicationRequest::MAX_FILE_KB / 1024,
+                'accept' => collect(StoreVisaApplicationRequest::FILE_TYPES)->map(fn (string $type): string => ".{$type}")->implode(','),
+            ],
             'related' => Visa::query()
                 ->published()
                 ->whereKeyNot($visa->id)

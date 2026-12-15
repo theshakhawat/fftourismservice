@@ -87,6 +87,14 @@ class User extends Authenticatable
         return $this->hasMany(Booking::class);
     }
 
+    /**
+     * @return HasMany<VisaApplication, $this>
+     */
+    public function visaApplications(): HasMany
+    {
+        return $this->hasMany(VisaApplication::class);
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === UserRole::Admin;

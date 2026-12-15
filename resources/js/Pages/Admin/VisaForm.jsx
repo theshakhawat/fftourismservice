@@ -20,14 +20,15 @@ import ToggleSwitch from "@/Components/Form/ToggleSwitch";
 import FormSection from "@/Components/Panel/FormSection";
 import PageTitle from "@/Components/Panel/PageTitle";
 import AdminLayout from "@/Layouts/AdminLayout";
+import { cn, formatPrice } from "@/Utils/format";
 
 const emptyVisa = {
     country: "",
     visa_type: "Tourist Visa",
     slug: "",
     title: "",
-    price: "",
-    price_note: "Visa Fee + Service Charge",
+    fees: [{ label: "", amount: "" }],
+    price_note: "",
     processing_time: "",
     validity: "",
     entry_type: "",
@@ -43,7 +44,169 @@ function toFormGroups(requirements) {
     return requirements.map((group) => ({
         title: group.title,
         points: group.points.join("\n"),
+        optional: Boolean(group.optional),
     }));
+}
+
+/** Cost lines (embassy fee, service charge, ...) with a live total, as shown in the Cost Summary. */
+function FeesEditor({ fees, errors, suggestions, max, onChange }) {
+    const total = fees.reduce(
+        (sum, fee) => sum + (Number.parseInt(fee.amount, 10) || 0),
+        0,
+    );
+    const usedLabels = fees.map((fee) => fee.label.trim().toLowerCase());
+    const unusedSuggestions = suggestions.filter(
+        (label) => !usedLabels.includes(label.toLowerCase()),
+    );
+
+    function changeFee(index, patch) {
+        onChange(fees.map((fee, i) => (i === index ? { ...fee, ...patch } : fee)));
+    }
+
+    function addFee(label = "") {
+        const emptyIndex = fees.findIndex(
+            (fee) => !fee.label.trim() && !fee.amount,
+        );
+
+        if (label && emptyIndex !== -1) {
+            changeFee(emptyIndex, { label });
+            return;
+        }
+
+        if (fees.length < max) {
+            onChange([...fees, { label, amount: "" }]);
+        }
+    }
+
+    return (
+        <div>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <p className="text-sm font-semibold text-ink">
+                    Costs per person
+                    <span className="ml-0.5 text-red-500">*</span>
+                </p>
+                <p className="text-xs text-gray-500">
+                    Each line shows in the Cost Summary. The total is added up
+                    for you.
+                </p>
+            </div>
+
+            <ul className="mt-3 space-y-2.5">
+                {fees.map((fee, index) => {
+                    const labelError = errors[`fees.${index}.label`];
+                    const amountError = errors[`fees.${index}.amount`];
+
+                    return (
+                        <li key={index}>
+                            <div className="flex items-start gap-2">
+                                <div className="min-w-0 flex-1">
+                                    <TextInput
+                                        value={fee.label}
+                                        onChange={(e) =>
+                                            changeFee(index, {
+                                                label: e.target.value,
+                                            })
+                                        }
+                                        placeholder="e.g. Embassy fee"
+                                        aria-label={`Cost ${index + 1} name`}
+                                        list="visa-fee-names"
+                                        maxLength={60}
+                                        className="py-2.5"
+                                        error={labelError}
+                                    />
+                                </div>
+                                <div className="relative w-36 shrink-0 sm:w-44">
+                                    <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-sm text-gray-400">
+                                        ৳
+                                    </span>
+                                    <TextInput
+                                        inputMode="numeric"
+                                        value={fee.amount}
+                                        onChange={(e) =>
+                                            changeFee(index, {
+                                                amount: e.target.value
+                                                    .replace(/\D/g, "")
+                                                    .slice(0, 8),
+                                            })
+                                        }
+                                        placeholder="0"
+                                        aria-label={`Cost ${index + 1} amount in taka`}
+                                        className="py-2.5 pl-8 text-right tabular-nums"
+                                        error={amountError}
+                                    />
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        onChange(
+                                            fees.filter((_, i) => i !== index),
+                                        )
+                                    }
+                                    disabled={fees.length === 1}
+                                    className="mt-1 grid size-8 shrink-0 place-items-center rounded-lg text-gray-500 transition-colors hover:bg-red-50 hover:text-red-600 disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-gray-500"
+                                    aria-label={`Remove cost ${index + 1}`}
+                                    title="Remove"
+                                >
+                                    <Trash2 className="size-4" />
+                                </button>
+                            </div>
+                            {(labelError || amountError) && (
+                                <p className="mt-1 text-xs font-medium text-red-500">
+                                    {labelError || amountError}
+                                </p>
+                            )}
+                        </li>
+                    );
+                })}
+            </ul>
+            {errors.fees && (
+                <p className="mt-1.5 text-xs font-medium text-red-500">
+                    {errors.fees}
+                </p>
+            )}
+
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+                {fees.length < max && (
+                    <button
+                        type="button"
+                        onClick={() => addFee()}
+                        className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-brand-700 hover:bg-brand-50"
+                    >
+                        <Plus className="size-3.5" /> Add cost
+                    </button>
+                )}
+                {unusedSuggestions.length > 0 && fees.length <= max && (
+                    <>
+                        <span className="text-xs text-gray-400">Quick add:</span>
+                        {unusedSuggestions.map((label) => (
+                            <button
+                                key={label}
+                                type="button"
+                                onClick={() => addFee(label)}
+                                className="rounded-full border border-gray-200 bg-white px-2.5 py-1 text-xs font-medium text-gray-600 transition-colors hover:border-brand-300 hover:text-brand-700"
+                            >
+                                + {label}
+                            </button>
+                        ))}
+                    </>
+                )}
+            </div>
+
+            <div className="mt-4 flex items-center justify-between rounded-xl bg-brand-50 px-4 py-3">
+                <span className="text-sm font-semibold text-ink">
+                    Total per person
+                </span>
+                <span
+                    className={cn(
+                        "text-lg font-bold tabular-nums",
+                        total > 0 ? "text-brand-700" : "text-gray-400",
+                    )}
+                >
+                    {formatPrice(total)}
+                </span>
+            </div>
+        </div>
+    );
 }
 
 function formState(visa) {
@@ -52,13 +215,17 @@ function formState(visa) {
               ...emptyVisa,
               ...visa,
               requirements: toFormGroups(visa.requirements),
+              fees: visa.fees.map((fee) => ({
+                  label: fee.label,
+                  amount: String(fee.amount),
+              })),
               image: null,
               remove_image: false,
           }
         : { ...emptyVisa, image: null };
 }
 
-export default function VisaForm({ visa, visaTypes, limits }) {
+export default function VisaForm({ visa, visaTypes, feeSuggestions, limits }) {
     const editing = Boolean(visa);
     const form = useForm(formState(visa));
     const { data, setData, processing, errors, isDirty, reset, clearErrors } =
@@ -98,6 +265,7 @@ export default function VisaForm({ visa, visaTypes, limits }) {
                     .split("\n")
                     .map((point) => point.trim())
                     .filter(Boolean),
+                optional: group.optional ? 1 : 0,
             })),
             ...(image ? { image } : {}),
             ...(editing ? { _method: "put" } : {}),
@@ -127,6 +295,12 @@ export default function VisaForm({ visa, visaTypes, limits }) {
         <>
             <Head title={editing ? `Edit ${visa.country} visa` : "Add visa"} />
 
+            <datalist id="visa-fee-names">
+                {feeSuggestions.map((label) => (
+                    <option key={label} value={label} />
+                ))}
+            </datalist>
+
             <datalist id="visa-types">
                 {visaTypes.map((type) => (
                     <option key={type} value={type} />
@@ -149,7 +323,7 @@ export default function VisaForm({ visa, visaTypes, limits }) {
                 description={
                     editing
                         ? `/visa/${visa.slug}`
-                        : "Everything here is shown on the visa page. Only the country, type and price are required."
+                        : "Everything here is shown on the visa page. Only the country, type and at least one cost are required."
                 }
                 actions={
                     editing && (
@@ -277,32 +451,29 @@ export default function VisaForm({ visa, visaTypes, limits }) {
                 </FormSection>
 
                 <FormSection
-                    title="Price and details"
+                    title="Cost and details"
                     description="The cost summary and the quick facts on the visa page."
                 >
+                    <FeesEditor
+                        fees={data.fees}
+                        errors={errors}
+                        suggestions={feeSuggestions}
+                        max={limits.fees}
+                        onChange={(fees) => {
+                            setData("fees", fees);
+                            clearErrors(
+                                ...Object.keys(errors).filter((key) =>
+                                    key.startsWith("fees"),
+                                ),
+                            );
+                        }}
+                    />
                     <div className="grid gap-5 sm:grid-cols-2">
                         <FormField
-                            label="Price per person (৳)"
-                            htmlFor="price"
-                            required
-                            error={errors.price}
-                        >
-                            <TextInput
-                                id="price"
-                                type="number"
-                                min={0}
-                                value={data.price}
-                                onChange={(e) =>
-                                    change("price", e.target.value)
-                                }
-                                placeholder="e.g. 9500"
-                                error={errors.price}
-                            />
-                        </FormField>
-                        <FormField
-                            label="Price note"
+                            label="Note under the total"
                             htmlFor="price_note"
                             error={errors.price_note}
+                            hint="Optional, e.g. Embassy fees can change without notice."
                         >
                             <TextInput
                                 id="price_note"
@@ -310,7 +481,7 @@ export default function VisaForm({ visa, visaTypes, limits }) {
                                 onChange={(e) =>
                                     change("price_note", e.target.value)
                                 }
-                                placeholder="Visa Fee + Service Charge"
+                                placeholder="e.g. Embassy fees can change without notice."
                                 maxLength={100}
                                 error={errors.price_note}
                             />
@@ -383,7 +554,7 @@ export default function VisaForm({ visa, visaTypes, limits }) {
 
                 <FormSection
                     title="Required documents"
-                    description={`Group the documents, e.g. "Passport" or "Bank documents", and write one point per line. Up to ${limits.groups} groups.`}
+                    description={`Group the documents, e.g. "Passport" or "Bank documents", and write one point per line. Travelers upload a file for each group when they apply; turn on "Optional" for ones they may skip. Up to ${limits.groups} groups.`}
                 >
                     {data.requirements.length === 0 && (
                         <p className="text-sm text-gray-500">
@@ -470,6 +641,20 @@ export default function VisaForm({ visa, visaTypes, limits }) {
                                     aria-label="Points, one per line"
                                     className="mt-3 bg-white"
                                 />
+                                <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                                    <ToggleSwitch
+                                        checked={group.optional}
+                                        onChange={(optional) =>
+                                            changeGroup(index, { optional })
+                                        }
+                                        label="Optional document"
+                                    />
+                                    <span className="text-xs text-gray-500">
+                                        {group.optional
+                                            ? "Travelers may skip this upload when they apply."
+                                            : "Travelers must upload this when they apply."}
+                                    </span>
+                                </div>
                                 {groupError(index) && (
                                     <p className="mt-1.5 text-xs font-medium text-red-500">
                                         {groupError(index)}
@@ -489,7 +674,11 @@ export default function VisaForm({ visa, visaTypes, limits }) {
                             onClick={() =>
                                 setData("requirements", [
                                     ...data.requirements,
-                                    { title: "", points: "" },
+                                    {
+                                        title: "",
+                                        points: "",
+                                        optional: false,
+                                    },
                                 ])
                             }
                             className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-brand-700 hover:bg-brand-50"

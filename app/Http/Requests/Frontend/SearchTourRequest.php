@@ -10,11 +10,23 @@ use Illuminate\Validation\Rule;
 class SearchTourRequest extends FormRequest
 {
     /**
-     * Send invalid searches back to a clean home page instead of the previous URL.
+     * Send invalid searches to a clean search page instead of the previous URL.
      *
      * @var string
      */
-    protected $redirectRoute = 'home';
+    protected $redirectRoute = 'search';
+
+    /**
+     * Trim the search text before validating.
+     */
+    protected function prepareForValidation(): void
+    {
+        $this->merge([
+            'destination' => trim((string) $this->query('destination')) ?: null,
+            'tour_type' => trim((string) $this->query('tour_type')) ?: null,
+            'travel_date' => trim((string) $this->query('travel_date')) ?: null,
+        ]);
+    }
 
     /**
      * Determine if the user is authorized to make this request.
@@ -40,10 +52,12 @@ class SearchTourRequest extends FormRequest
     }
 
     /**
-     * Whether the visitor submitted at least one package filter.
+     * The search in use, with empty values left out.
+     *
+     * @return array{destination?: string, travel_date?: string, travelers?: int, tour_type?: string}
      */
-    public function hasFilters(): bool
+    public function filters(): array
     {
-        return $this->filled('destination') || $this->filled('tour_type');
+        return array_filter($this->validated(), fn (mixed $value): bool => $value !== null && $value !== '');
     }
 }

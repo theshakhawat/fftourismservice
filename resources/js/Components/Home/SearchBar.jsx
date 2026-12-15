@@ -36,7 +36,11 @@ const travelerOptions = Array.from({ length: 10 }, (_, i) => ({
     icon: i === 0 ? User : Users,
 }));
 
-export default function SearchBar({ filters = {}, destinations = [], tourTypes = [] }) {
+/**
+ * The tour search; it opens the results on /search. On the results page it sits
+ * under the header with the current search filled in.
+ */
+export default function SearchBar({ filters = {}, destinations = [], tourTypes = [], className }) {
     const tourTypeOptions = [
         { value: '', label: 'Any Type', description: 'Show all packages', icon: 'compass' },
         ...tourTypes,
@@ -62,16 +66,12 @@ export default function SearchBar({ filters = {}, destinations = [], tourTypes =
             Object.fromEntries(Object.entries(data).filter(([, value]) => value !== '' && value !== null)),
         );
 
-        form.get('/', {
-            preserveScroll: true,
-            preserveState: true,
-            only: ['packages', 'filters'],
-            onSuccess: () => document.getElementById('packages')?.scrollIntoView({ behavior: 'smooth' }),
-        });
+        // The results open on their own page; validation errors come back to this form.
+        form.get('/search', { preserveScroll: true });
     }
 
     return (
-        <Container className="relative z-10 -mt-16 sm:-mt-[4.5rem] lg:-mt-11">
+        <Container className={cn('relative z-10 -mt-16 sm:-mt-[4.5rem] lg:-mt-11', className)}>
             <form
                 onSubmit={submit}
                 className="grid grid-cols-1 divide-y divide-gray-100 rounded-2xl bg-white p-2 shadow-float ring-1 ring-black/5 sm:grid-cols-2 sm:divide-y-0 lg:flex lg:items-center lg:divide-x lg:p-3 lg:pl-5"

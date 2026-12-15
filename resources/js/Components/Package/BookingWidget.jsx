@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Form, useForm } from '@inertiajs/react';
+import { Form, Link, useForm, usePage } from '@inertiajs/react';
 import { Tab, TabGroup, TabList, TabPanel, TabPanels } from '@headlessui/react';
-import { CalendarDays, CheckCircle2, Mail, Minus, Phone, Plus, Send, User } from 'lucide-react';
+import { CalendarDays, CheckCircle2, CreditCard, Mail, Minus, Phone, Plus, Send, ShieldCheck, User } from 'lucide-react';
 import FormField from '@/Components/Form/FormField';
 import SubmitButton from '@/Components/Form/SubmitButton';
 import TextArea from '@/Components/Form/TextArea';
@@ -9,7 +9,7 @@ import TextInput from '@/Components/Form/TextInput';
 import PhoneInput from '@/Components/Form/PhoneInput';
 import { fieldBase, fieldState } from '@/Components/Form/styles';
 import Modal from '@/Components/Panel/Modal';
-import { cn, formatPrice } from '@/Utils/format';
+import { cn, formatPrice, todayIso } from '@/Utils/format';
 
 const MAX_ADULTS = 30;
 
@@ -113,18 +113,45 @@ function Stepper({ label, hint, price, value, min, max, onChange }) {
     );
 }
 
+/** Notice for admins, who cannot book with their admin account. */
+function AdminNotice() {
+    return (
+        <p className="rounded-xl bg-gray-50 px-4 py-3 text-center text-xs text-gray-500">
+            You are signed in as an admin. Log in with a traveler account to book.
+        </p>
+    );
+}
+
+/** Travel date and adults carried over from the search page link, if any. */
+function searchedTrip() {
+    if (typeof window === 'undefined') {
+        return { travel_date: '', adults: 1 };
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const date = params.get('travel_date') ?? '';
+    const adults = Number.parseInt(params.get('adults') ?? '', 10);
+
+    return {
+        travel_date: /^\d{4}-\d{2}-\d{2}$/.test(date) && date >= todayIso() ? date : '',
+        adults: Number.isInteger(adults) ? Math.min(Math.max(adults, 1), MAX_ADULTS) : 1,
+    };
+}
+
 function BookTab({ tourPackage }) {
+    const { auth, site } = usePage().props;
+    const user = auth.user;
+    const isAdmin = user?.role === 'admin';
+    const payOnline = Boolean(site.online_payments);
     const [detailsOpen, setDetailsOpen] = useState(false);
-    const [confirmation, setConfirmation] = useState(null);
 
     const form = useForm({
-        travel_date: '',
-        adults: 1,
+        ...searchedTrip(),
         children: 0,
         infants: 0,
-        name: '',
-        email: '',
-        phone: '',
+        name: user && !isAdmin ? user.name : '',
+        email: user && !isAdmin ? user.email : '',
+        phone: user && !isAdmin ? (user.phone ?? '') : '',
         note: '',
         website: '',
     });
@@ -133,6 +160,7 @@ function BookTab({ tourPackage }) {
     const travelerRows = travelerRowsFor(tourPackage);
     const estimatedTotal = tourPackage.price * data.adults + tourPackage.child_price * data.children;
     const travelerCount = data.adults + data.children + data.infants;
+    const emailTaken = errors.email?.includes('already has an account');
 
     function change(field, value) {
         setData(field, value);
@@ -145,21 +173,16 @@ function BookTab({ tourPackage }) {
             return;
         }
 
-        setConfirmation(null);
         setDetailsOpen(true);
     }
 
     function submit(event) {
         event.preventDefault();
 
-        form.post(`/packages/${tourPackage.slug}/bookings`, {
-            preserveScroll: true,
-            onFlash: (flash) => flash.booking && setConfirmation(flash.booking),
-            onSuccess: () => form.reset(),
-        });
+        form.post(`/packages/${tourPackage.slug}/bookings`, { preserveScroll: true });
     }
 
-    const travelErrors = ['travel_date', 'adults', 'children', 'infants'].map((key) => errors[key]).filter(Boolean);
+    const travelErrors = ['travel_date', 'adults', 'children', 'infants', 'account'].map((key) => errors[key]).filter(Boolean);
 
     return (
         <>
@@ -200,124 +223,138 @@ function BookTab({ tourPackage }) {
             </div>
 
             <div className="p-5">
-                <button
-                    type="button"
-                    onClick={openDetails}
-                    className="w-full rounded-xl bg-brand-600 px-6 py-3 text-sm font-bold tracking-wide text-white uppercase shadow-sm transition-colors hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
-                >
-                    Book Now
-                </button>
-                <p className="mt-2.5 text-center text-xs text-gray-500">No payment now. Our team confirms availability first.</p>
+                {isAdmin ? (
+                    <AdminNotice />
+                ) : (
+                    <>
+                        <button
+                            type="button"
+                            onClick={openDetails}
+                            className="w-full rounded-xl bg-brand-600 px-6 py-3 text-sm font-bold tracking-wide text-white uppercase shadow-sm transition-colors hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+                        >
+                            Book Now
+                        </button>
+                        <p className="mt-2.5 text-center text-xs text-gray-500">
+                            {payOnline
+                                ? 'Pay securely online with SSLCommerz: cards, bKash, Nagad and more.'
+                                : 'No payment now. Our team confirms availability first.'}
+                        </p>
+                    </>
+                )}
             </div>
 
             <Modal
                 open={detailsOpen}
                 onClose={() => !form.processing && setDetailsOpen(false)}
-                title={confirmation ? 'Booking request sent' : 'Your details'}
-                description={confirmation ? undefined : 'We will call or email you to confirm the booking.'}
+                title="Your details"
+                description={
+                    user
+                        ? `Booking as ${user.name}. You can follow it in your dashboard.`
+                        : 'We create your account with these details and sign you in, so you can follow your booking.'
+                }
             >
-                {confirmation ? (
-                    <div className="py-2 text-center">
-                        <span className="mx-auto grid size-14 place-items-center rounded-full bg-brand-50 text-brand-600">
-                            <CheckCircle2 className="size-7" />
-                        </span>
-                        <h3 className="mt-4 text-lg font-bold text-ink">Thank you! We've got your request.</h3>
-                        <p className="mt-1.5 text-sm text-gray-600">
-                            Your booking reference is{' '}
-                            <span className="rounded-md bg-gray-100 px-1.5 py-0.5 font-mono font-semibold text-ink">
-                                {confirmation.reference}
-                            </span>
+                <form onSubmit={submit} noValidate className="space-y-4">
+                    <div className="rounded-xl bg-gray-50 p-4 text-sm">
+                        <p className="font-semibold text-ink">{tourPackage.title}</p>
+                        <p className="mt-1 text-gray-600">
+                            {data.travel_date && formatDate(data.travel_date)} · {travelerCount}{' '}
+                            {travelerCount === 1 ? 'traveler' : 'travelers'}
                         </p>
-                        <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-gray-500">
-                            Our team will contact you at <span className="font-medium text-ink">{confirmation.phone}</span> or{' '}
-                            <span className="font-medium text-ink">{confirmation.email}</span> to confirm your trip on{' '}
-                            {confirmation.travel_date}.
-                        </p>
-                        <button
-                            type="button"
-                            onClick={() => setDetailsOpen(false)}
-                            className="mt-6 rounded-xl bg-brand-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-brand-700"
-                        >
-                            Done
-                        </button>
+                        <div className="mt-3 border-t border-gray-200 pt-2">
+                            <PriceBreakdown tourPackage={tourPackage} data={data} total={estimatedTotal} />
+                        </div>
                     </div>
-                ) : (
-                    <form onSubmit={submit} noValidate className="space-y-4">
-                        <div className="rounded-xl bg-gray-50 p-4 text-sm">
-                            <p className="font-semibold text-ink">{tourPackage.title}</p>
-                            <p className="mt-1 text-gray-600">
-                                {data.travel_date && formatDate(data.travel_date)} · {travelerCount}{' '}
-                                {travelerCount === 1 ? 'traveler' : 'travelers'}
-                            </p>
-                            <div className="mt-3 border-t border-gray-200 pt-2">
-                                <PriceBreakdown tourPackage={tourPackage} data={data} total={estimatedTotal} />
-                            </div>
-                        </div>
 
-                        {travelErrors.length > 0 && (
-                            <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{travelErrors[0]}</p>
-                        )}
+                    {travelErrors.length > 0 && (
+                        <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{travelErrors[0]}</p>
+                    )}
 
-                        <FormField label="Full name" htmlFor="booking-name" required error={errors.name}>
-                            <TextInput
-                                id="booking-name"
-                                icon={User}
-                                autoComplete="name"
-                                value={data.name}
-                                onChange={(e) => change('name', e.target.value)}
-                                placeholder="Your full name"
-                                error={errors.name}
-                            />
-                        </FormField>
-                        <div className="grid gap-4 sm:grid-cols-2">
-                            <FormField label="Phone" htmlFor="booking-phone" required error={errors.phone}>
-                                <PhoneInput
-                                    id="booking-phone"
-                                    icon={Phone}
-                                    value={data.phone}
-                                    onChange={(e) => change('phone', e.target.value)}
-                                    error={errors.phone}
-                                />
-                            </FormField>
-                            <FormField label="Email" htmlFor="booking-email" required error={errors.email}>
-                                <TextInput
-                                    id="booking-email"
-                                    type="email"
-                                    icon={Mail}
-                                    autoComplete="email"
-                                    value={data.email}
-                                    onChange={(e) => change('email', e.target.value)}
-                                    placeholder="you@example.com"
-                                    error={errors.email}
-                                />
-                            </FormField>
-                        </div>
-                        <FormField label="Anything we should know?" htmlFor="booking-note" error={errors.note} hint="Optional">
-                            <TextArea
-                                id="booking-note"
-                                rows={3}
-                                value={data.note}
-                                onChange={(e) => change('note', e.target.value)}
-                                placeholder="Room preferences, pick-up point, special requests..."
-                                error={errors.note}
-                            />
-                        </FormField>
-                        <input
-                            type="text"
-                            name="website"
-                            value={data.website}
-                            onChange={(e) => setData('website', e.target.value)}
-                            tabIndex={-1}
-                            autoComplete="off"
-                            className="hidden"
-                            aria-hidden="true"
+                    {!user && (
+                        <p className="text-sm text-gray-600">
+                            Already have an account?{' '}
+                            <Link href="/login" className="font-semibold text-brand-700 hover:underline">
+                                Log in
+                            </Link>{' '}
+                            first.
+                        </p>
+                    )}
+
+                    <FormField label="Full name" htmlFor="booking-name" required error={errors.name}>
+                        <TextInput
+                            id="booking-name"
+                            icon={User}
+                            autoComplete="name"
+                            value={data.name}
+                            onChange={(e) => change('name', e.target.value)}
+                            placeholder="Your full name"
+                            error={errors.name}
                         />
+                    </FormField>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        <FormField label="Phone" htmlFor="booking-phone" required error={errors.phone}>
+                            <PhoneInput
+                                id="booking-phone"
+                                icon={Phone}
+                                value={data.phone}
+                                onChange={(e) => change('phone', e.target.value)}
+                                error={errors.phone}
+                            />
+                        </FormField>
+                        <FormField label="Email" htmlFor="booking-email" required error={emailTaken ? undefined : errors.email}>
+                            <TextInput
+                                id="booking-email"
+                                type="email"
+                                icon={Mail}
+                                autoComplete="email"
+                                value={data.email}
+                                onChange={(e) => change('email', e.target.value)}
+                                placeholder="you@example.com"
+                                error={errors.email}
+                            />
+                        </FormField>
+                    </div>
+                    {emailTaken && (
+                        <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+                            {errors.email}{' '}
+                            <Link href="/login" className="font-semibold underline">
+                                Log in
+                            </Link>
+                        </p>
+                    )}
+                    <FormField label="Anything we should know?" htmlFor="booking-note" error={errors.note} hint="Optional">
+                        <TextArea
+                            id="booking-note"
+                            rows={3}
+                            value={data.note}
+                            onChange={(e) => change('note', e.target.value)}
+                            placeholder="Room preferences, pick-up point, special requests..."
+                            error={errors.note}
+                        />
+                    </FormField>
+                    <input
+                        type="text"
+                        name="website"
+                        value={data.website}
+                        onChange={(e) => setData('website', e.target.value)}
+                        tabIndex={-1}
+                        autoComplete="off"
+                        className="hidden"
+                        aria-hidden="true"
+                    />
 
-                        <SubmitButton processing={form.processing} processingLabel="Sending..." icon={Send}>
-                            Send booking request
-                        </SubmitButton>
-                    </form>
-                )}
+                    <SubmitButton
+                        processing={form.processing}
+                        processingLabel={payOnline ? 'Opening payment...' : 'Sending...'}
+                        icon={payOnline ? CreditCard : Send}
+                    >
+                        {payOnline ? `Continue to payment · ${formatPrice(estimatedTotal)}` : 'Send booking request'}
+                    </SubmitButton>
+                    {payOnline && (
+                        <p className="flex items-center justify-center gap-1.5 text-xs text-gray-500">
+                            <ShieldCheck className="size-3.5 text-brand-600" /> You pay on the secure SSLCommerz page.
+                        </p>
+                    )}
+                </form>
             </Modal>
         </>
     );

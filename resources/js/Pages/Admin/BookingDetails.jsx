@@ -17,6 +17,8 @@ import {
     XCircle,
 } from 'lucide-react';
 import BookingStatusBadge from '@/Components/Admin/BookingStatusBadge';
+import PaymentBadge from '@/Components/Payment/PaymentBadge';
+import PaymentHistory from '@/Components/Payment/PaymentHistory';
 import Avatar from '@/Components/Panel/Avatar';
 import ConfirmModal from '@/Components/Panel/ConfirmModal';
 import PanelCard from '@/Components/Panel/PanelCard';
@@ -46,7 +48,7 @@ function Figure({ label, value }) {
     );
 }
 
-export default function BookingDetails({ booking }) {
+export default function BookingDetails({ booking, payments }) {
     const [confirmDelete, setConfirmDelete] = useState(false);
     const [deleting, setDeleting] = useState(false);
     const [updating, setUpdating] = useState(null);
@@ -95,7 +97,10 @@ export default function BookingDetails({ booking }) {
                             <h1 className="mt-1 font-display text-xl font-bold text-ink">{booking.package}</h1>
                             <p className="mt-1 text-sm text-gray-500">Requested {booking.received_at}</p>
                         </div>
-                        <BookingStatusBadge status={booking.status} label={booking.status_label} className="text-sm" />
+                        <div className="flex flex-wrap gap-2">
+                            <BookingStatusBadge status={booking.status} label={booking.status_label} className="text-sm" />
+                            <PaymentBadge paid={booking.paid_at !== null} className="text-sm" />
+                        </div>
                     </div>
 
                     <div className="space-y-5 p-5 sm:p-6">
@@ -238,6 +243,16 @@ export default function BookingDetails({ booking }) {
                                 <Mail className="size-4" /> Email
                             </a>
                         </div>
+                    </PanelCard>
+
+                    <PanelCard title="Online payment">
+                        {booking.paid_at && (
+                            <p className="mb-4 text-sm text-gray-600">
+                                <span className="font-semibold text-brand-700">{formatPrice(booking.estimated_total)} paid</span> on{' '}
+                                {booking.paid_at}.
+                            </p>
+                        )}
+                        <PaymentHistory payments={payments} showDetails />
                     </PanelCard>
 
                     <PanelCard title="Tour package">

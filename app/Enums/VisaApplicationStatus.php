@@ -1,0 +1,34 @@
+<?php
+
+namespace App\Enums;
+
+enum VisaApplicationStatus: string
+{
+    case Pending = 'pending';
+    case Processing = 'processing';
+    case Approved = 'approved';
+    case Rejected = 'rejected';
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::Pending => 'New',
+            self::Processing => 'Processing',
+            self::Approved => 'Approved',
+            self::Rejected => 'Rejected',
+        };
+    }
+
+    /**
+     * Options for select inputs on the frontend.
+     *
+     * @return array<int, array{value: string, label: string}>
+     */
+    public static function options(): array
+    {
+        return array_map(
+            fn (self $status) => ['value' => $status->value, 'label' => $status->label()],
+            self::cases(),
+        );
+    }
+}

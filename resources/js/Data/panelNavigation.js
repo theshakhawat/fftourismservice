@@ -3,7 +3,10 @@ import {
     BookOpenText,
     CalendarCheck,
     Compass,
+    CreditCard,
+    FileCheck2,
     FolderOpen,
+    House,
     Inbox,
     Info,
     KeyRound,
@@ -38,6 +41,8 @@ export const userNavigation = [
         heading: 'My Account',
         items: [
             { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
+            { label: 'My Bookings', href: '/dashboard/bookings', icon: CalendarCheck },
+            { label: 'Visa Applications', href: '/dashboard/visa-applications', icon: FileCheck2 },
             { label: 'Explore Packages', href: '/packages', icon: Compass },
             { label: 'Help & Support', href: '/contact', icon: LifeBuoy },
         ],
@@ -76,6 +81,7 @@ export const adminNavigation = [
         heading: 'Customers',
         items: [
             { label: 'Bookings', href: '/admin/bookings', icon: CalendarCheck, badge: 'pendingBookings' },
+            { label: 'Visa Applications', href: '/admin/visa-applications', icon: FileCheck2, badge: 'pendingVisaApplications' },
             { label: 'Contacts', href: '/admin/contacts', icon: Inbox, badge: 'unreadContacts' },
             { label: 'Travelers', href: '/admin/travelers', icon: Users },
             { label: 'Subscribers', href: '/admin/subscribers', icon: Newspaper },
@@ -84,6 +90,7 @@ export const adminNavigation = [
     {
         heading: 'Website',
         items: [
+            { label: 'Home Page', href: '/admin/settings/home', icon: House },
             { label: 'Navigation', href: '/admin/settings/navigation', icon: Menu },
             { label: 'Footer', href: '/admin/settings/footer', icon: PanelBottom },
             { label: 'About Page', href: '/admin/settings/about', icon: Info },
@@ -95,6 +102,7 @@ export const adminNavigation = [
         items: [
             { label: 'General', href: '/admin/settings/general', icon: Settings },
             { label: 'Mail Settings', href: '/admin/settings/mail', icon: Mail },
+            { label: 'Payment Gateway', href: '/admin/settings/payment', icon: CreditCard },
         ],
     },
     {

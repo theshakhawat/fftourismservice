@@ -43,12 +43,7 @@ function PineTrees() {
     );
 }
 
-export default function CallToAction({
-    title = 'Ready for Your Next Adventure?',
-    description = 'Book your dream trip today and create unforgettable memories.',
-    actionLabel = 'Book a Tour Now',
-    actionHref = '/packages',
-}) {
+export default function CallToAction({ title, description, button_label: actionLabel, button_url: actionHref }) {
     return (
         <section className="relative isolate overflow-hidden">
             <Hills />
@@ -67,7 +62,7 @@ export default function CallToAction({
             <Container className="flex flex-col items-center gap-5 pt-24 pb-10 text-center sm:pt-28 md:flex-row md:justify-center md:gap-16 md:text-left lg:pt-24">
                 <div>
                     <h2 className="text-2xl font-bold text-white sm:text-[28px]">{title}</h2>
-                    <p className="mt-1.5 text-sm text-white/85">{description}</p>
+                    {description && <p className="mt-1.5 text-sm text-white/85">{description}</p>}
                 </div>
                 <Button href={actionHref} variant="white" size="lg" rounded="full" className="shrink-0">
                     {actionLabel} <ArrowRight className="size-4" />

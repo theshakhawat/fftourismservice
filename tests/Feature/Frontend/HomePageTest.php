@@ -5,6 +5,7 @@ namespace Tests\Feature\Frontend;
 use App\Models\BlogPost;
 use App\Models\Destination;
 use App\Models\Service;
+use App\Models\Setting;
 use App\Models\Testimonial;
 use App\Models\TourPackage;
 use Database\Seeders\DatabaseSeeder;
@@ -93,31 +94,41 @@ class HomePageTest extends TestCase
             );
     }
 
-    public function test_search_filters_packages_by_destination_and_tour_type(): void
+    public function test_home_page_shares_its_admin_content(): void
     {
-        $sajek = Destination::factory()->create(['name' => 'Sajek Valley']);
-        TourPackage::factory()->for($sajek)->create(['title' => 'Hill Escape', 'tour_type_id' => $this->tourType('hill')->id]);
-        TourPackage::factory()->notFeatured()->create(['title' => 'Sajek Budget Trip', 'tour_type_id' => $this->tourType('hill')->id]);
-        TourPackage::factory()->create(['title' => 'Beach Fun', 'tour_type_id' => $this->tourType('beach')->id]);
-
-        $this->get('/?destination=sajek')
+        $this->get('/')
             ->assertInertia(fn (Assert $page) => $page
-                ->has('packages', 2)
-                ->where('filters.destination', 'sajek')
-            );
-
-        $this->get('/?tour_type=beach')
-            ->assertInertia(fn (Assert $page) => $page
-                ->has('packages', 1)
-                ->where('packages.0.title', 'Beach Fun')
+                ->where('home.hero.title', config('home.hero.title'))
+                ->where('home.hero.image_url', asset(config('home.default_hero_image')))
+                ->where('home.hero.secondary_url', '')
+                ->has('home.highlights.items', 4)
+                ->where('home.packages.title', config('home.packages.title'))
+                ->where('home.cta.button_url', config('home.cta.button_url'))
             );
     }
 
-    public function test_invalid_search_redirects_home_with_errors(): void
+    public function test_hidden_sections_are_not_loaded(): void
     {
-        $this->get('/?tour_type=space&travel_date=2000-01-01')
-            ->assertRedirect(route('home'))
-            ->assertSessionHasErrors(['tour_type', 'travel_date']);
+        TourPackage::factory()->count(3)->create();
+        Service::factory()->create();
+        BlogPost::factory()->create();
+
+        Setting::put(Setting::HOME, [
+            'search' => ['is_visible' => false],
+            'packages' => [...config('home.packages'), 'count' => 2],
+            'services' => [...config('home.services'), 'is_visible' => false],
+            'blog' => [...config('home.blog'), 'is_visible' => false],
+        ]);
+
+        $this->get('/')
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('packages', 2)
+                ->has('services', 0)
+                ->has('posts', 0)
+                ->has('tourTypes', 0)
+                ->where('home.search.is_visible', false)
+                ->where('home.hero.title', config('home.hero.title'))
+            );
     }
 
     public function test_services_are_returned_in_sort_order(): void

@@ -32,6 +32,7 @@ class GeneralSettingsController extends Controller
                 'favicon' => asset('favicon-32x32.png'),
             ],
             'maxCss' => UpdateGeneralSettingsRequest::MAX_CSS,
+            'maxJs' => UpdateGeneralSettingsRequest::MAX_JS,
         ]);
     }
 

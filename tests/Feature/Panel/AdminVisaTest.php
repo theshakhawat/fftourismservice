@@ -35,14 +35,19 @@ class AdminVisaTest extends TestCase
             'visa_type' => 'Tourist Visa',
             'slug' => '',
             'title' => '',
-            'price' => 4500,
-            'price_note' => 'Visa Fee + Service Charge',
+            'fees' => [
+                ['label' => '  Embassy   fee ', 'amount' => '3500'],
+                ['label' => 'Service charge', 'amount' => '1000'],
+                ['label' => '', 'amount' => ''],
+            ],
+            'price_note' => 'Embassy fees can change without notice.',
             'processing_time' => '3–5 working days',
             'validity' => '30 days',
             'entry_type' => '',
             'overview' => 'Quick e-visa help.',
             'requirements' => [
                 ['title' => 'Passport', 'points' => ['Valid for 6 months', '  ', 'Two blank pages']],
+                ['title' => 'Hotel booking', 'points' => [], 'optional' => '1'],
                 ['title' => '', 'points' => []],
             ],
             'notes' => '',
@@ -91,8 +96,15 @@ class AdminVisaTest extends TestCase
         $this->assertSame('sri-lanka-tourist-visa', $visa->slug);
         $this->assertNull($visa->title);
         $this->assertSame(4500, $visa->price);
+        $this->assertSame([
+            ['label' => 'Embassy fee', 'amount' => 3500],
+            ['label' => 'Service charge', 'amount' => 1000],
+        ], $visa->fees);
         $this->assertNull($visa->entry_type);
-        $this->assertSame([['title' => 'Passport', 'points' => ['Valid for 6 months', 'Two blank pages']]], $visa->requirements);
+        $this->assertSame([
+            ['title' => 'Passport', 'points' => ['Valid for 6 months', 'Two blank pages'], 'optional' => false],
+            ['title' => 'Hotel booking', 'points' => [], 'optional' => true],
+        ], $visa->requirements);
         Storage::disk('public')->assertExists($visa->image);
     }
 
@@ -105,12 +117,26 @@ class AdminVisaTest extends TestCase
                 'country' => '',
                 'visa_type' => '',
                 'slug' => 'Taken',
-                'price' => -5,
+                'fees' => [
+                    ['label' => 'Embassy fee', 'amount' => '-5'],
+                    ['label' => '', 'amount' => '500'],
+                ],
                 'requirements' => [['title' => '', 'points' => ['A point without a group name']]],
             ]))
-            ->assertSessionHasErrors(['country', 'visa_type', 'slug', 'price', 'requirements.0.title']);
+            ->assertSessionHasErrors(['country', 'visa_type', 'slug', 'fees.0.amount', 'fees.1.label', 'requirements.0.title']);
 
         $this->assertDatabaseCount('visas', 1);
+    }
+
+    public function test_visa_needs_at_least_one_cost(): void
+    {
+        $this->actingAs($this->admin)
+            ->post(route('admin.visas.store'), $this->payload([
+                'fees' => [['label' => '', 'amount' => '']],
+            ]))
+            ->assertSessionHasErrors(['fees']);
+
+        $this->assertDatabaseCount('visas', 0);
     }
 
     public function test_admin_can_edit_a_visa_and_its_link_follows_the_country(): void
@@ -123,7 +149,11 @@ class AdminVisaTest extends TestCase
             ->put(route('admin.visas.update', $visa), $this->payload([
                 'country' => 'Maldives',
                 'slug' => $visa->slug,
-                'price' => 6000,
+                'fees' => [
+                    ['label' => 'Embassy fee', 'amount' => 4000],
+                    ['label' => 'Service charge', 'amount' => 1500],
+                    ['label' => 'Courier fee', 'amount' => 500],
+                ],
                 'remove_image' => '1',
             ]))
             ->assertRedirect(route('admin.visas.edit', $visa));
@@ -132,6 +162,7 @@ class AdminVisaTest extends TestCase
         $this->assertSame('Maldives', $visa->country);
         $this->assertSame('maldives-tourist-visa', $visa->slug);
         $this->assertSame(6000, $visa->price);
+        $this->assertCount(3, $visa->fees);
         $this->assertNull($visa->image);
         Storage::disk('public')->assertMissing('visas/old.jpg');
     }

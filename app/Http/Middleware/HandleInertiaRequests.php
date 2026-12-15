@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\NotificationController;
 use App\Models\Booking;
 use App\Models\ContactMessage;
 use App\Models\Setting;
+use App\Models\VisaApplication;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Arr;
@@ -48,6 +49,7 @@ class HandleInertiaRequests extends Middleware
                 ...Setting::contact(),
                 ...Arr::only(Setting::branding(), ['name', 'tagline', 'logo', 'meta_title', 'meta_description', 'custom_css']),
                 'socials' => Setting::visibleSocials(),
+                'online_payments' => Setting::acceptsOnlinePayments(),
             ],
             'navigation' => fn () => Setting::visibleNavigation(),
             'footer' => fn () => Setting::visibleFooter(),
@@ -61,7 +63,7 @@ class HandleInertiaRequests extends Middleware
     /**
      * The signed-in user's public details, or null for guests.
      *
-     * @return array{id: int, name: string, email: string, avatar: string|null, role: string, role_label: string}|null
+     * @return array{id: int, name: string, email: string, phone: ?string, avatar: string|null, role: string, role_label: string}|null
      */
     private function authenticatedUser(Request $request): ?array
     {
@@ -75,6 +77,7 @@ class HandleInertiaRequests extends Middleware
             'id' => $user->id,
             'name' => $user->name,
             'email' => $user->email,
+            'phone' => $user->phone,
             'avatar' => $user->avatarUrl(),
             'role' => $user->role->value,
             'role_label' => $user->role->label(),
@@ -84,7 +87,7 @@ class HandleInertiaRequests extends Middleware
     /**
      * The admin's notification bell and sidebar badges; null for everyone else.
      *
-     * @return array{unread: int, unreadContacts: int, pendingBookings: int, latest: array<int, array<string, mixed>>}|null
+     * @return array{unread: int, unreadContacts: int, pendingBookings: int, pendingVisaApplications: int, latest: array<int, array<string, mixed>>}|null
      */
     private function adminNotifications(Request $request): ?array
     {
@@ -98,6 +101,7 @@ class HandleInertiaRequests extends Middleware
             'unread' => $user->unreadNotifications()->count(),
             'unreadContacts' => ContactMessage::query()->unread()->count(),
             'pendingBookings' => Booking::query()->pending()->count(),
+            'pendingVisaApplications' => VisaApplication::query()->pending()->count(),
             'latest' => $user->notifications()
                 ->take(5)
                 ->get()

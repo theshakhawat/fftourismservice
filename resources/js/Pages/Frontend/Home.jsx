@@ -10,24 +10,29 @@ import TourPackages from '@/Components/Home/TourPackages';
 import TravelServices from '@/Components/Home/TravelServices';
 import FrontendLayout from '@/Layouts/FrontendLayout';
 
-export default function Home({ destinations, packages, services, testimonials, testimonialSection, posts, filters, tourTypes }) {
+/**
+ * Everything on this page is managed from Admin → Website → Home Page; the
+ * server leaves hidden sections empty.
+ */
+export default function Home({ home, destinations, packages, services, testimonials, testimonialSection, posts, tourTypes }) {
     const { site } = usePage().props;
-    const filtered = Boolean(filters.destination || filters.tour_type);
 
     return (
         <>
             {/* The home page uses the SEO title and description from Admin → General Settings. */}
-            <Head title={site.meta_title || 'Discover Amazing Destinations'} />
+            <Head title={site.meta_title || home.hero.title} />
 
-            <HeroSection />
-            <SearchBar filters={filters} destinations={destinations} tourTypes={tourTypes} />
-            <FeatureHighlights />
-            <PopularDestinations destinations={destinations} />
-            <TourPackages packages={packages} filtered={filtered} />
-            <TravelServices services={services} />
+            <HeroSection hero={home.hero} />
+            {home.search.is_visible && <SearchBar destinations={destinations} tourTypes={tourTypes} />}
+            {home.highlights.is_visible && <FeatureHighlights items={home.highlights.items} />}
+            {home.destinations.is_visible && (
+                <PopularDestinations destinations={destinations.slice(0, home.destinations.count)} section={home.destinations} />
+            )}
+            <TourPackages packages={packages} section={home.packages} />
+            <TravelServices services={services} section={home.services} />
             <TestimonialsSection testimonials={testimonials} section={testimonialSection} />
-            <BlogSection posts={posts} />
-            <CallToAction />
+            <BlogSection posts={posts} section={home.blog} />
+            {home.cta.is_visible && <CallToAction {...home.cta} />}
         </>
     );
 }

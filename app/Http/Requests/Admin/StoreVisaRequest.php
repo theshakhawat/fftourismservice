@@ -18,6 +18,8 @@ class StoreVisaRequest extends FormRequest
 
     public const int MAX_POINTS = 20;
 
+    public const int MAX_FEES = 10;
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -53,8 +55,17 @@ class StoreVisaRequest extends FormRequest
                         ->filter()
                         ->values()
                         ->all(),
+                    'optional' => filter_var($group['optional'] ?? false, FILTER_VALIDATE_BOOLEAN),
                 ] : $group)
                 ->reject(fn (mixed $group): bool => is_array($group) && $group['title'] === '' && $group['points'] === [])
+                ->values()
+                ->all(),
+            'fees' => collect((array) $this->input('fees'))
+                ->map(fn (mixed $fee): mixed => is_array($fee) ? [
+                    'label' => Str::squish((string) ($fee['label'] ?? '')),
+                    'amount' => is_numeric($fee['amount'] ?? null) ? (int) $fee['amount'] : ($fee['amount'] ?? null),
+                ] : $fee)
+                ->reject(fn (mixed $fee): bool => is_array($fee) && $fee['label'] === '' && blank($fee['amount']))
                 ->values()
                 ->all(),
             'is_published' => $this->boolean('is_published'),
@@ -74,14 +85,18 @@ class StoreVisaRequest extends FormRequest
             'visa_type' => ['required', 'string', 'max:60'],
             'slug' => ['nullable', 'string', 'max:160', Rule::unique(Visa::class, 'slug')->ignore($this->route('visa'))],
             'title' => ['nullable', 'string', 'max:180'],
-            'price' => ['required', 'integer', 'min:0', 'max:10000000'],
+            'fees' => ['required', 'array', 'min:1', 'max:'.self::MAX_FEES],
+            'fees.*' => ['array:label,amount'],
+            'fees.*.label' => ['required', 'string', 'max:60'],
+            'fees.*.amount' => ['required', 'integer', 'min:0', 'max:10000000'],
             'price_note' => ['nullable', 'string', 'max:100'],
             'processing_time' => ['nullable', 'string', 'max:60'],
             'validity' => ['nullable', 'string', 'max:60'],
             'entry_type' => ['nullable', 'string', 'max:60'],
             'overview' => ['nullable', 'string', 'max:2000'],
             'requirements' => ['array', 'max:'.self::MAX_GROUPS],
-            'requirements.*' => ['array:title,points'],
+            'requirements.*' => ['array:title,points,optional'],
+            'requirements.*.optional' => ['boolean'],
             'requirements.*.title' => ['required', 'string', 'max:120'],
             'requirements.*.points' => ['array', 'max:'.self::MAX_POINTS],
             'requirements.*.points.*' => ['string', 'max:300'],
@@ -101,6 +116,11 @@ class StoreVisaRequest extends FormRequest
     {
         return [
             'slug.unique' => 'Another visa already uses this link.',
+            'fees.required' => 'Add at least one cost, e.g. the embassy fee.',
+            'fees.max' => 'Use up to '.self::MAX_FEES.' cost lines.',
+            'fees.*.label.required' => 'Name this cost, e.g. "Service charge".',
+            'fees.*.amount.required' => 'Enter the amount in taka.',
+            'fees.*.amount.integer' => 'Enter a whole number of taka.',
             'image.max' => 'The photo must be 4 MB or smaller.',
             'requirements.*.title.required' => 'Give this document group a name, e.g. "Passport".',
             'requirements.max' => 'Use up to '.self::MAX_GROUPS.' document groups.',
@@ -116,6 +136,9 @@ class StoreVisaRequest extends FormRequest
      */
     public function visaDetails(): array
     {
-        return $this->safe()->except(['image', 'remove_image']);
+        $details = $this->safe()->except(['image', 'remove_image']);
+
+        // The price shown on cards and used for sorting is the sum of the cost lines.
+        return [...$details, 'price' => (int) collect($details['fees'])->sum('amount')];
     }
 }

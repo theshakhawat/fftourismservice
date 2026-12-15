@@ -83,13 +83,13 @@ class VisaController extends Controller
                 'slug' => $visa->slug,
                 'title' => $visa->title ?? '',
                 'image' => $visa->imageUrl(),
-                'price' => $visa->price,
+                'fees' => $visa->feeLines(),
                 'price_note' => $visa->price_note ?? '',
                 'processing_time' => $visa->processing_time ?? '',
                 'validity' => $visa->validity ?? '',
                 'entry_type' => $visa->entry_type ?? '',
                 'overview' => $visa->overview ?? '',
-                'requirements' => $visa->requirements ?? [],
+                'requirements' => $visa->documentRequirements(),
                 'notes' => $visa->notes ?? '',
                 'is_published' => $visa->is_published,
             ],
@@ -195,7 +195,8 @@ class VisaController extends Controller
                 ->unique()
                 ->values()
                 ->all(),
-            'limits' => ['groups' => StoreVisaRequest::MAX_GROUPS, 'points' => StoreVisaRequest::MAX_POINTS],
+            'limits' => ['groups' => StoreVisaRequest::MAX_GROUPS, 'points' => StoreVisaRequest::MAX_POINTS, 'fees' => StoreVisaRequest::MAX_FEES],
+            'feeSuggestions' => Visa::SUGGESTED_FEES,
         ];
     }
 }

@@ -2,13 +2,12 @@ import { ArrowRight, Play } from 'lucide-react';
 import Button from '@/Components/Common/Button';
 import Container from '@/Components/Common/Container';
 
-export default function HeroSection({
-    badge = 'Explore the World with Us',
-    title = 'Discover Amazing Destinations',
-    description = 'Plan your next adventure with our best tour packages, expert guidance and hassle-free travel support.',
-    image = '/images/hero.jpg',
-    videoHref = '#',
-}) {
+/**
+ * The home page banner; its text, buttons and photo come from Admin → Website → Home Page.
+ */
+export default function HeroSection({ hero }) {
+    const { badge, title, description, image_url: image, primary_label, primary_url, secondary_label, secondary_url } = hero;
+
     return (
         <section className="relative isolate overflow-hidden">
             <img src={image} alt="" fetchPriority="high" className="absolute inset-0 -z-20 size-full object-cover" />
@@ -17,25 +16,33 @@ export default function HeroSection({
 
             <Container className="pt-14 pb-28 sm:pt-16 sm:pb-32 lg:pt-14 lg:pb-28">
                 <div className="max-w-xl animate-fade-in">
+                    {badge && (
                     <span className="inline-flex rounded-full bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm">
                         {badge}
                     </span>
+                    )}
                     <h1 className="mt-4 text-4xl leading-[1.08] font-bold tracking-tight text-white sm:text-5xl lg:text-[3.25rem]">
                         {title}
                     </h1>
-                    <p className="mt-4 max-w-md text-base leading-relaxed text-white/90 sm:text-lg">{description}</p>
+                    {description && <p className="mt-4 max-w-md text-base leading-relaxed text-white/90 sm:text-lg">{description}</p>}
 
-                    <div className="mt-7 flex flex-wrap items-center gap-3">
-                        <Button href="/packages" size="lg" rounded="full">
-                            Explore Packages <ArrowRight className="size-4" />
-                        </Button>
-                        <Button href={videoHref} variant="outline" size="lg" rounded="full">
-                            <span className="grid size-5 place-items-center rounded-full bg-white text-ink">
-                                <Play className="ml-px size-2.5 fill-current" />
-                            </span>
-                            Watch Video
-                        </Button>
-                    </div>
+                    {(primary_url || secondary_url) && (
+                        <div className="mt-7 flex flex-wrap items-center gap-3">
+                            {primary_url && (
+                                <Button href={primary_url} size="lg" rounded="full">
+                                    {primary_label} <ArrowRight className="size-4" />
+                                </Button>
+                            )}
+                            {secondary_url && (
+                                <Button href={secondary_url} variant="outline" size="lg" rounded="full">
+                                    <span className="grid size-5 place-items-center rounded-full bg-white text-ink">
+                                        <Play className="ml-px size-2.5 fill-current" />
+                                    </span>
+                                    {secondary_label}
+                                </Button>
+                            )}
+                        </div>
+                    )}
                 </div>
             </Container>
         </section>

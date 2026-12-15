@@ -2,16 +2,21 @@
 
 namespace App\Http\Requests\Frontend;
 
+use App\Http\Requests\Concerns\IdentifiesTraveler;
 use App\Models\TourPackage;
-use App\Rules\BangladeshiPhone;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 
+/**
+ * Booking a tour. Guests get a traveler account made from their details and are signed in.
+ */
 class StoreBookingRequest extends FormRequest
 {
+    use IdentifiesTraveler;
+
     /**
-     * Anyone can ask to book a tour.
+     * Anyone can book a tour; a guest gets an account.
      */
     public function authorize(): bool
     {
@@ -23,6 +28,8 @@ class StoreBookingRequest extends FormRequest
      */
     protected function prepareForValidation(): void
     {
+        $this->rememberPageForLogin();
+
         $this->merge([
             'name' => trim((string) $this->input('name')),
             'email' => strtolower(trim((string) $this->input('email'))),
@@ -43,9 +50,7 @@ class StoreBookingRequest extends FormRequest
             'adults' => ['required', 'integer', 'min:1', 'max:30'],
             'children' => ['required', 'integer', 'min:0', 'max:'.$this->tourPackage()->max_children],
             'infants' => ['required', 'integer', 'min:0', 'max:'.$this->tourPackage()->max_infants],
-            'name' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'email', 'max:255'],
-            'phone' => ['required', 'string', new BangladeshiPhone],
+            ...$this->travelerRules(),
             'note' => ['nullable', 'string', 'max:1000'],
             // Honeypot: real visitors never see or fill this field.
             'website' => ['prohibited'],
@@ -80,6 +85,7 @@ class StoreBookingRequest extends FormRequest
     public function messages(): array
     {
         return [
+            ...$this->travelerMessages(),
             'travel_date.required' => 'Please choose your travel date.',
             'travel_date.after_or_equal' => 'Please choose today or a later date.',
             'travel_date.before' => 'Please choose a date within the next two years.',

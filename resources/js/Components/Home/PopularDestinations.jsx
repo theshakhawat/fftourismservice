@@ -2,7 +2,7 @@ import DestinationCard from '@/Components/Cards/DestinationCard';
 import Container from '@/Components/Common/Container';
 import SectionHeader from '@/Components/Common/SectionHeader';
 
-export default function PopularDestinations({ destinations = [] }) {
+export default function PopularDestinations({ destinations = [], section }) {
     if (destinations.length === 0) {
         return null;
     }
@@ -11,9 +11,9 @@ export default function PopularDestinations({ destinations = [] }) {
         <section id="destinations" className="pt-8 pb-6 lg:pt-6">
             <Container>
                 <SectionHeader
-                    tag="Top Destinations"
-                    title="Popular Destinations"
-                    description="Explore our most loved travel spots in Bangladesh and around the world."
+                    tag={section.tag}
+                    title={section.title}
+                    description={section.description}
                     action={{ label: 'View All Destinations', href: '/destinations' }}
                 />
             </Container>
